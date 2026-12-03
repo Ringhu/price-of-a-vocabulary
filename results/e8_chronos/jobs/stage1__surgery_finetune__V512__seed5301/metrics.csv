@@ -1,0 +1,8 @@
+job_id,stage,arm,V,B,seed,cluster_id,dataset,domain,split,horizon,n_eval_windows,normalized_CRPS
+stage1__surgery_finetune__V512__seed5301,1,surgery_finetune,512,509,5301,ETTh1/HUFL,ETTh1,HUFL,dev,1,48,0.33474503541102507
+stage1__surgery_finetune__V512__seed5301,1,surgery_finetune,512,509,5301,ETTh1/HULL,ETTh1,HULL,dev,1,48,0.2337616794309784
+stage1__surgery_finetune__V512__seed5301,1,surgery_finetune,512,509,5301,ETTh1/MUFL,ETTh1,MUFL,dev,1,48,0.3295385809827371
+stage1__surgery_finetune__V512__seed5301,1,surgery_finetune,512,509,5301,ETTh1/MULL,ETTh1,MULL,dev,1,48,0.19037440191375446
+stage1__surgery_finetune__V512__seed5301,1,surgery_finetune,512,509,5301,ETTh1/LUFL,ETTh1,LUFL,dev,1,48,0.25674473884088334
+stage1__surgery_finetune__V512__seed5301,1,surgery_finetune,512,509,5301,ETTh1/LULL,ETTh1,LULL,dev,1,48,0.1731299274314045
+stage1__surgery_finetune__V512__seed5301,1,surgery_finetune,512,509,5301,ETTh1/OT,ETTh1,OT,dev,1,48,0.05889235383252064

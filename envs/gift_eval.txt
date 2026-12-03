@@ -1,0 +1,12 @@
+# External GIFT-Eval protocol (Python 3.11.12).  The benchmark code is pinned to
+# commit 6fdb10df9c17411f0aef5ff862afbec23627c12f; the dataset revision is recorded
+# in results/e9_gift_eval/manifest.json.
+git+https://github.com/SalesforceAIResearch/gift-eval.git@6fdb10df9c17411f0aef5ff862afbec23627c12f
+chronos-forecasting==2.2.2
+transformers==4.52.2
+gluonts==0.15.1
+datasets==2.17.1
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.11.4
+PyYAML==6.0.2

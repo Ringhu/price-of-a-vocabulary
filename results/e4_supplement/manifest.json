@@ -1,0 +1,223 @@
+{
+  "classification": "DESCRIPTIVE_SUPPLEMENT_ONLY",
+  "completed_at_utc": "2026-07-14T21:34:53.584360+00:00",
+  "config_path": "tsrd_lab/configs/e4_supplement.yaml",
+  "config_sha256": "76593c09335cf8246b3a9c493d6888193356c135677291066d6f8439e73b6a9f",
+  "environment": {
+    "executable": "/PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python",
+    "host": "gpu-server",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "platform": "Linux-3.10.0-1160.119.1.el7.x86_64-x86_64-with-glibc2.29",
+    "python": "3.11.12 | packaged by conda-forge | (main, Apr 10 2025, 22:23:25) [GCC 13.3.0]",
+    "scipy": "1.15.3"
+  },
+  "experiment": "e4_output_head_class_c_and_misspecification",
+  "judgment_eligible": false,
+  "registered_at_utc": "2026-07-14T21:17:08.624644+00:00",
+  "registered_config": {
+    "bootstrap": {
+      "confidence": 0.95,
+      "replicates": 5000,
+      "seed": 84274,
+      "unit": "seed"
+    },
+    "cannot_reverse_minimal_P8_verdict": true,
+    "class_c_realizable": {
+      "basis_families": [
+        "fourier",
+        "cubic_bspline"
+      ],
+      "coefficient_rank": 4,
+      "context_coefficient_curve": "deterministic_smooth_rank4",
+      "floor_w1": 0.0,
+      "n_contexts": 32,
+      "role": "descriptive",
+      "truth_family": "fixed_rank_log_density"
+    },
+    "classification": "DESCRIPTIVE_SUPPLEMENT_ONLY",
+    "common": {
+      "B_out": [
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "dtype": "float64",
+      "losses": [
+        "nll",
+        "discrete_crps"
+      ],
+      "n_pairs": 8192,
+      "output_support_std": 4.0,
+      "probability_floor": 1e-12,
+      "representation": "one_hot_context_id",
+      "seeds": [
+        4201,
+        4202,
+        4203
+      ],
+      "train_only_head": true
+    },
+    "execution": {
+      "authoritative_host": 3090,
+      "authoritative_python_env": "/PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python",
+      "output_root": "/PATH/TO/WORKSPACE/e4_supplement_v1"
+    },
+    "experiment": "e4_output_head_class_c_and_misspecification",
+    "fit": {
+      "history_size": 50,
+      "line_search": "strong_wolfe",
+      "max_iter": 350,
+      "optimizer": "LBFGS",
+      "sample_fit_restarts": 1,
+      "tolerance_change": 1e-12,
+      "tolerance_grad": 1e-09
+    },
+    "frozen_date": "2026-07-15",
+    "legacy_disclosure": {
+      "class_c_or_misspecification_results_observed_before_freeze": false,
+      "minimal_A_B_results_observed": true,
+      "minimal_result": "NOT_CONFIRMED"
+    },
+    "misspecification": {
+      "estimation_error": "fitted_W1_minus_population_floor_W1",
+      "floor": {
+        "computation": "fit_to_analytic_transition_with_context_weights",
+        "convergence_tolerance": 1e-08,
+        "definition": "per_head_and_loss_population_optimum",
+        "optimizer_restarts": 3,
+        "optimizer_seeds": [
+          9401,
+          9402,
+          9403
+        ]
+      },
+      "heads": {
+        "A": "saturated_categorical",
+        "B1": "proportional_odds_shared_thresholds",
+        "C_bspline": "fixed_rank_log_density_cubic_bspline",
+        "C_fourier": "fixed_rank_log_density_fourier"
+      },
+      "processes": [
+        {
+          "B_in": 8,
+          "name": "AR1",
+          "oracle": "analytic_token_transition_ar1_gauss_legendre",
+          "oracle_quadrature_order": 256,
+          "phi": [
+            0.6
+          ],
+          "sigma": 1.0
+        },
+        {
+          "B_in": 4,
+          "name": "AR2",
+          "oracle": "analytic_token_transition_ar2_cdf_grid",
+          "oracle_cdf_abseps": 1e-06,
+          "oracle_cdf_chunk_size": 5000,
+          "oracle_cdf_maxpts": 100000,
+          "oracle_cdf_releps": 1e-06,
+          "phi": [
+            0.4,
+            0.2
+          ],
+          "sigma": 1.0
+        }
+      ],
+      "role": "descriptive_external_validity"
+    },
+    "parameter_regimes": {
+      "executed": [
+        "native"
+      ],
+      "fixed_output_statistical_dimension": {
+        "status": "not_applicable_to_saturated_A_without_changing_its_head_class"
+      },
+      "fixed_total_parameter_budget": {
+        "reason": "padding_unused_parameters_would_not_change_the_estimator",
+        "status": "not_executed_for_head_only_one_hot_supplement"
+      },
+      "parameter_count_table_required": true,
+      "strong_claim_allowed": false
+    },
+    "reporting": {
+      "fit_exponent": "ols_log_mean_estimation_error_on_log_B_out",
+      "interpretation": "descriptive_only_cannot_reverse_P8",
+      "no_binary_success_threshold": true,
+      "report_calibration": "randomized_PIT_and_interval_coverage",
+      "report_parameter_count": true
+    },
+    "run_id": "e4_supplement_v1",
+    "schema_version": 1,
+    "signal": "P8",
+    "status": "preregistered_frozen_before_any_e4_supplement_result"
+  },
+  "resolved": {
+    "B_out": [
+      8,
+      16,
+      32,
+      64,
+      128
+    ],
+    "class_c_basis_families": [
+      "fourier",
+      "cubic_bspline"
+    ],
+    "losses": [
+      "nll",
+      "discrete_crps"
+    ],
+    "misspecified_processes": [
+      "AR1",
+      "AR2"
+    ],
+    "seeds": [
+      4201,
+      4202,
+      4203
+    ]
+  },
+  "result": {
+    "B_out": [
+      8,
+      16,
+      32,
+      64,
+      128
+    ],
+    "cannot_reverse_minimal_P8_verdict": true,
+    "created_at_utc": "2026-07-14T21:34:53.584090+00:00",
+    "error_rows": 0,
+    "judgment_eligible": false,
+    "losses": [
+      "discrete_crps",
+      "nll"
+    ],
+    "parameter_regimes_executed": [
+      "native"
+    ],
+    "population_floor_rows": 100,
+    "rows": 300,
+    "seeds": [
+      4201,
+      4202,
+      4203
+    ],
+    "settings": [
+      "class_c_realizable_cubic_bspline",
+      "class_c_realizable_fourier",
+      "misspecified_AR1",
+      "misspecified_AR2"
+    ],
+    "status": "COMPLETED_DESCRIPTIVE",
+    "strong_claim_allowed": false
+  },
+  "run_id": "e4_supplement_v1",
+  "runner_sha256": "6fd4d8c4cc9fbfb266a0db751904a3dcd6f48e1501f6c991f42b2f9b5cbb6a8b",
+  "schema_version": 1,
+  "source_git_hash": "7630ed471ac702ade92a7e583e5e217ad28093d1",
+  "status": "COMPLETE"
+}

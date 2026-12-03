@@ -1,0 +1,482 @@
+{
+  "actual_rows": {
+    "b5_bound.csv": 576,
+    "b5_risk.csv": 17280
+  },
+  "analysis": {
+    "all_cells_have_30_distinct_est_W1": true,
+    "bound_rows": 576,
+    "evaluation_hash_shared_across_n_and_grid": true,
+    "finite_nonnegative_metrics": true,
+    "numerically_not_evaluable": false,
+    "probability_sum_max_abs_error": 1.1102230246251563e-15,
+    "risk_rows": 17280,
+    "followup_trigger": false,
+    "training_hash_shared_across_48_cells": true,
+    "zero_error_rows": true
+  },
+  "analysis_outputs": {
+    "b5_argmin_frequencies.csv": "28df530bb69236210a7c38ac8a5a2ce45ecdf5dd05d93983e91c96e7958dd137",
+    "b5_seed_argmins.csv": "b6d765bdafa380ea48e316e28de1258eabad616ebf555f63b1f24749fbe208b4",
+    "b5_summary.csv": "9565395494c431c5fe4f231ab2efc347d902ab585dacf4381a8c26c76de22ed8",
+    "b5_surface_summary.csv": "08dab53983345fcb3f92ad9a4da0b1ed149e8b92dc4f06347a509115fb6f0df4"
+  },
+  "audit_completed_before_full_run": true,
+  "commit": "ebda877a2258a64397cb3ac01824b791d89262a6",
+  "created_at_utc": "2026-07-17T09:14:34.500571+00:00",
+  "dirty_worktree": true,
+  "environment": {
+    "executable": "/PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python",
+    "host": "gpu-server",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "platform": "Linux-3.10.0-1160.119.1.el7.x86_64-x86_64-with-glibc2.29",
+    "python": "3.11.12 | packaged by conda-forge | (main, Apr 10 2025, 22:23:25) [GCC 13.3.0]",
+    "scipy": "1.15.3"
+  },
+  "estimator_manual_recomputation": {
+    "all_exact": true,
+    "maximum_absolute_difference": 0.0,
+    "n_grids": 3
+  },
+  "expected_rows": {
+    "b5_bound.csv": 576,
+    "b5_risk.csv": 17280
+  },
+  "full_wall_seconds": 351.9579772989964,
+  "git_metadata_available": false,
+  "heavytail_stationarity_audit": {
+    "ks_pvalue": 0.3303883332868799,
+    "ks_statistic": 0.001308441162109375,
+    "max_quantile_absolute_difference": 0.06014179733829206,
+    "n_endpoints": 1048576,
+    "production_burn": 512,
+    "reference_burn": 4096
+  },
+  "mode": "full",
+  "note": "execution copy has no .git; commit taken from the source checkout",
+  "probability_sum_max_abs_error": 1.1102230246251565e-15,
+  "range_calibration": {
+    "P-cc": {
+      "burn": 0,
+      "calibration_sha256": "c0e3368b1e90f9dd1a9dc9bc0cd23537913c231f6ac37ffdb9c9aaa3c378a1ef",
+      "n_pairs": 1048576,
+      "range_raw": 16.55598271995383
+    },
+    "P-fd": {
+      "burn": 0,
+      "calibration_sha256": "4e2757d9e2a0d46e4d91c084d75465b2fc0cec832e082a5129827a64c58dbcfe",
+      "n_pairs": 1048576,
+      "range_raw": 3.894083232559216
+    },
+    "P-ht": {
+      "burn": 4096,
+      "calibration_sha256": "baea1da176e8e058fa1c358985ca355fd1e63c8e873fc9606594475191b56e59",
+      "n_pairs": 1048576,
+      "range_raw": 14.387384452828124
+    },
+    "P-lt": {
+      "burn": 0,
+      "calibration_sha256": "a32f62446860ebff8abd4eec9b5f445cb9cdaf460962f1fcac3e2aabcecfaeea",
+      "n_pairs": 1048576,
+      "range_raw": 4.123277176633363
+    }
+  },
+  "registered_config": {
+    "classification": "descriptive_only",
+    "data_generation": {
+      "evaluation": {
+        "analytic_w1_histories": 256,
+        "frozen_per_process_seed_across_n_and_grid": true,
+        "iid_crps_pairs": 4096
+      },
+      "gaussian": "exact_stationary_joint_yule_walker_cholesky",
+      "heavytail_burn": 512,
+      "heavytail_independent_parallel_trajectories": true,
+      "nested_n_uses_prefixes_of_same_max_n_pool": true,
+      "regime": "iid_stationary_context_target_pairs",
+      "same_seed_training_pairs_shared_across_all_48_cells": true
+    },
+    "date": "2026-07-17",
+    "estimator": {
+      "existing_CountEstimator_forbidden": true,
+      "formula": "(N_zj + 1/B_out) / (N_z + 1)",
+      "kind": "experiment_local_sparse_total_pseudocount_one",
+      "unvisited_context_distribution": "uniform"
+    },
+    "execution": {
+      "host": 3090,
+      "output_root": "/PATH/TO/WORKSPACE/b_experiments/b5",
+      "python": "/PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python",
+      "seed_values": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "seeds": 30,
+      "workers": 8
+    },
+    "expected_rows": {
+      "b5_bound.csv": 576,
+      "b5_risk.csv": 17280
+    },
+    "grid": {
+      "B_in": [
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "B_out": [
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512
+      ],
+      "cells_per_process_n_seed": 48,
+      "n": [
+        8000,
+        32000,
+        128000
+      ]
+    },
+    "heavytail_stationarity_audit": {
+      "gate": "audit_only_no_threshold",
+      "must_precede_full_run": true,
+      "n_endpoints": 1048576,
+      "production_burn": 512,
+      "quantile_probabilities": [
+        0.01,
+        0.02,
+        0.03,
+        0.04,
+        0.05,
+        0.06,
+        0.07,
+        0.08,
+        0.09,
+        0.1,
+        0.11,
+        0.12,
+        0.13,
+        0.14,
+        0.15,
+        0.16,
+        0.17,
+        0.18,
+        0.19,
+        0.2,
+        0.21,
+        0.22,
+        0.23,
+        0.24,
+        0.25,
+        0.26,
+        0.27,
+        0.28,
+        0.29,
+        0.3,
+        0.31,
+        0.32,
+        0.33,
+        0.34,
+        0.35,
+        0.36,
+        0.37,
+        0.38,
+        0.39,
+        0.4,
+        0.41,
+        0.42,
+        0.43,
+        0.44,
+        0.45,
+        0.46,
+        0.47,
+        0.48,
+        0.49,
+        0.5,
+        0.51,
+        0.52,
+        0.53,
+        0.54,
+        0.55,
+        0.56,
+        0.57,
+        0.58,
+        0.59,
+        0.6,
+        0.61,
+        0.62,
+        0.63,
+        0.64,
+        0.65,
+        0.66,
+        0.67,
+        0.68,
+        0.69,
+        0.7,
+        0.71,
+        0.72,
+        0.73,
+        0.74,
+        0.75,
+        0.76,
+        0.77,
+        0.78,
+        0.79,
+        0.8,
+        0.81,
+        0.82,
+        0.83,
+        0.84,
+        0.85,
+        0.86,
+        0.87,
+        0.88,
+        0.89,
+        0.9,
+        0.91,
+        0.92,
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.99
+      ],
+      "reference_burn": 4096
+    },
+    "inference": {
+      "confidence": 0.95,
+      "free_vs_tied_improvement": "(R_tied-R_free)/R_tied",
+      "near_minimum_factor": 1.01,
+      "numerical_tie_relative_tolerance": 1e-12,
+      "paired_bootstrap_replicates": 10000,
+      "paired_bootstrap_seed": 20260717,
+      "tied_diagonal_max_B": 128,
+      "followup_trigger_metric": "est_W1",
+      "followup_trigger_min_reverse_processes": 2,
+      "followup_trigger_n": 32000
+    },
+    "metrics": {
+      "crps": {
+        "algorithm": "ordered_support_O_NB",
+        "equivalence_tolerance": 1e-08
+      },
+      "primary": "est_W1",
+      "probability_sum_max_abs_error": 1e-08,
+      "secondary": "raw_CRPS",
+      "w1": {
+        "n_grid": 4000,
+        "pad": 8.0
+      }
+    },
+    "population_bound": {
+      "formula": "D_hat_out + 2*lambda_tot*D_hat_in + 4*R_out*Psi_exact_binomial_plugin",
+      "occupancy_pairs": 1048576,
+      "occupancy_role": "population_mechanism_not_implementable_selector"
+    },
+    "precision_audit": {
+      "cells": [
+        {
+          "B_in": 4,
+          "B_out": 4,
+          "location": "boundary",
+          "n": 8000,
+          "process": "P-lt"
+        },
+        {
+          "B_in": 32,
+          "B_out": 128,
+          "location": "interior",
+          "n": 32000,
+          "process": "P-lt"
+        },
+        {
+          "B_in": 128,
+          "B_out": 512,
+          "location": "boundary",
+          "n": 128000,
+          "process": "P-cc"
+        },
+        {
+          "B_in": 32,
+          "B_out": 64,
+          "location": "interior",
+          "n": 32000,
+          "process": "P-cc"
+        },
+        {
+          "B_in": 4,
+          "B_out": 512,
+          "location": "boundary",
+          "n": 8000,
+          "process": "P-ht"
+        },
+        {
+          "B_in": 32,
+          "B_out": 128,
+          "location": "interior",
+          "n": 32000,
+          "process": "P-ht"
+        },
+        {
+          "B_in": 128,
+          "B_out": 512,
+          "location": "boundary",
+          "n": 128000,
+          "process": "P-fd"
+        },
+        {
+          "B_in": 32,
+          "B_out": 64,
+          "location": "interior",
+          "n": 32000,
+          "process": "P-fd"
+        }
+      ],
+      "high_precision_w1": {
+        "n_grid": 8000,
+        "pad": 12.0
+      },
+      "interpretation_floor_relative": 0.008,
+      "must_precede_full_run": true,
+      "numerically_not_evaluable_threshold": 0.01,
+      "seeds_per_cell": [
+        0,
+        1
+      ]
+    },
+    "processes": [
+      {
+        "context_order": 1,
+        "kind": "ar1",
+        "lambda_tot": 0.6,
+        "name": "P-lt",
+        "phi": 0.6,
+        "role": "light_tail",
+        "sigma": 1.0
+      },
+      {
+        "context_order": 2,
+        "kind": "ar1",
+        "lambda_tot": 0.98,
+        "name": "P-cc",
+        "phi": 0.98,
+        "role": "concentrated_occupancy",
+        "sigma": 1.0
+      },
+      {
+        "context_order": 1,
+        "df": 3.0,
+        "kind": "heavytail_ar1",
+        "lambda_tot": 0.6,
+        "name": "P-ht",
+        "phi": 0.6,
+        "role": "heavy_tail",
+        "scale": 1.0
+      },
+      {
+        "context_order": 2,
+        "kind": "gaussian_ar",
+        "lambda_tot": 0.6,
+        "name": "P-fd",
+        "phi": [
+          0.4,
+          0.2
+        ],
+        "role": "full_dimensional_control",
+        "sigma": 1.0
+      }
+    ],
+    "range_calibration": {
+      "absolute_quantile": 0.999,
+      "gaussian_pairs": "exact_stationary_joint_yule_walker_cholesky",
+      "geometry_seed": 20260717,
+      "heavytail_reference_burn": 4096,
+      "method": "independent_stationary_sample_absolute_quantile",
+      "n_pairs": 1048576,
+      "one_fixed_raw_range_per_process": true,
+      "shared_across_input_output_grid_n_and_seed": true
+    },
+    "run_id": "b5_dual_grid_20260717",
+    "schema_version": 1,
+    "smoke": {
+      "B_in": 128,
+      "B_out": 512,
+      "n": 128000,
+      "processes": [
+        "P-cc",
+        "P-fd"
+      ],
+      "seeds": [
+        0,
+        1
+      ]
+    },
+    "status": "frozen"
+  },
+  "run_id": "b5_dual_grid_20260717",
+  "schema_version": 1,
+  "sha256": {
+    "analyzer": "0ac11da280fa8fef5d3e9949e79aa149653bcd1ed664497327d3691a1293c674",
+    "config": "e36f6bd2c9b3a9862c9f16f4d9b46cc62e84ad5d33ee6c02bd7bee93008c164b",
+    "runner": "a40934b004c2454b4a2caeca1636afbcec46791be8349edb1b92133b6240c1ff"
+  },
+  "smoke": {
+    "cell_seconds": {
+      "p50": 0.3953327209746931,
+      "p95": 0.4268332884617848
+    },
+    "created_at_utc": "2026-07-17T08:28:41.161127+00:00",
+    "max_rss_mb": 287.94921875,
+    "n_cells": 4,
+    "status": "COMPLETE",
+    "wall_seconds": 0.6471158329513855,
+    "workers": 8
+  },
+  "status": "COMPLETE",
+  "w1_precision_audit": {
+    "dynamic_interpretation_line": 0.008,
+    "maximum_relative_difference": 0.0007307596478662631,
+    "n_cells": 8,
+    "n_recomputations": 16,
+    "numerically_not_evaluable": false
+  },
+  "workers": 8
+}

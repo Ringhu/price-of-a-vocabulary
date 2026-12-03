@@ -1,0 +1,256 @@
+schema_version: 1
+run_id: p16_vocab_n_v1
+experiment: p16_vocab_scaling_vs_training_data
+signal: P16
+status: preregistered_frozen_before_any_result
+description: >-
+  fixed before any p16 result exists.
+
+changelog:
+  - date: '2026-07-22'
+    change: >-
+      corrected traffic.csv column-layout declaration; the initial guess used
+      a col_N prefix, actual file has date + numeric-string columns "0".."860"
+      + "OT". This is a factual layout correction, not a design change: still
+      sample 32 columns via numpy default_rng(424242) over 861 non-date pool
+      columns. No result had been produced when this correction was applied
+      (partial job directories on shard bootstrap were wiped clean); the
+      protocol's "preregistered_frozen_before_any_result" guarantee holds.
+
+base:
+  config_file: e8_preregistered.yaml
+  config_sha256: 97e542fee1d0cb86fb182813ebb4a83db16acf61290f49f9f67f9b04e30f5ffd
+  runner_file: run_e8_chronos.py
+  runner_sha256: 1a18b64181aa218dc0cc245a8cf5902083e55e2dbcb1c5eb5b235938732773b3
+  reused_functions:
+    - configure_pipeline
+    - train_pipeline
+    - evaluate_pipeline
+    - split_indices
+    - evaluation_endpoints
+    - selected_train_endpoints
+    - sample_crps
+    - sha256
+    - git_hash
+    - utc_now
+  base_files_must_not_be_modified: true
+  family_used: scratch
+
+design:
+  motivation: >-
+    empirically test the "optimal vocabulary shifts right / small-vocab
+    advantage shrinks as training data grows" prediction on the same real
+    architecture used by P12, using the scratch family (random init).
+  V_grid: [32, 64, 128, 256, 512, 1024]
+  n_frac_grid_labels: [n1_16, n1_4, n1_1]
+  n_frac_values:
+    n1_16: 0.0625
+    n1_4: 0.25
+    n1_1: 1.0
+  n_code_map:
+    n1_16: 16
+    n1_4: 4
+    n1_1: 1
+  seeds: [6401, 6402, 6403, 6404, 6405]
+  training_stage_reused: 3
+  steps_must_equal: 1200
+
+data:
+  authoritative_root: /PATH/TO/DATA
+  # authoritative_root is the same directory used by e8_preregistered.yaml
+  # (data.authoritative_root); it is repeated here so the file is self-contained.
+  descriptive_datasets:
+    - name: ETTh1
+      file: ETTh1.csv
+      layer: descriptive_surface
+      dataset_index: 0
+      header: named
+      selection_rule: use_all_seven_ETT_columns
+      channels: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      eval_windows_per_domain: all
+    - name: ETTm1
+      file: ETTm1.csv
+      layer: descriptive_surface
+      dataset_index: 1
+      header: named
+      selection_rule: use_all_seven_ETT_columns
+      channels: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      eval_windows_per_domain: all
+  judgment_datasets:
+    - name: ETTh2
+      file: ETTh2.csv
+      layer: judgment_only
+      dataset_index: 2
+      header: named
+      selection_rule: use_all_seven_ETT_columns
+      channels: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      eval_windows_per_domain: all
+    - name: ETTm2
+      file: ETTm2.csv
+      layer: judgment_only
+      dataset_index: 3
+      header: named
+      selection_rule: use_all_seven_ETT_columns
+      channels: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      eval_windows_per_domain: all
+    - name: exchange_rate
+      file: exchange_rate.csv
+      layer: judgment_only
+      dataset_index: 4
+      header: col_0_through_col_7
+      selection_rule: use_all_eight_exchange_columns
+      channels: [col_0, col_1, col_2, col_3, col_4, col_5, col_6, col_7]
+      eval_windows_per_domain: all
+    - name: electricity
+      file: electricity.csv
+      layer: judgment_only
+      dataset_index: 5
+      header: col_0_through_col_320
+      selection_rule: sample_32_columns_with_default_rng_424242
+      channel_sample_seed: 424242
+      channel_sample_size: 32
+      column_pool_prefix: col_
+      column_pool_count: 321
+      eval_windows_per_domain: 1000
+      eval_window_selection: evenly_spaced_over_test_split
+    - name: weather
+      file: weather.csv
+      layer: judgment_only
+      dataset_index: 6
+      header: named_first_column_may_be_date_dropped
+      selection_rule: use_all_twenty_one_weather_columns
+      channels_expected_count: 21
+      eval_windows_per_domain: 1000
+      eval_window_selection: evenly_spaced_over_test_split
+      arrival_gate:
+        poll_interval_seconds: 1200
+        poll_max_hours: 3
+        skip_if_missing_at_deadline: true
+    - name: traffic
+      file: traffic.csv
+      layer: judgment_only
+      dataset_index: 7
+      header: date_then_columns_named_0_through_860_then_OT
+      selection_rule: sample_32_columns_from_explicit_pool_with_default_rng_424242
+      channel_sample_seed: 424242
+      channel_sample_size: 32
+      channel_pool_layout: integer_names_0_through_860_plus_OT
+      eval_windows_per_domain: 1000
+      eval_window_selection: evenly_spaced_over_test_split
+      arrival_gate:
+        poll_interval_seconds: 1200
+        poll_max_hours: 3
+        skip_if_missing_at_deadline: true
+  split:
+    train: 0.6
+    dev: 0.2
+    test: 0.2
+    chronology_preserved: true
+  context_length: 128
+  n_definition: number_of_selected_context_target_sliding_windows_summed_over_channels_per_dataset
+  subsample_rule:
+    key: numpy_default_rng_of_list_6499_dataset_index_n_code
+    n_code_values: [16, 4, 1]
+    method: shared_within_dataset_and_n_across_all_V_and_seeds
+    replace: false
+    ordering: numpy_argsort_ascending_after_choice
+
+training:
+  optimizer: AdamW
+  learning_rate: 5.0e-4
+  weight_decay: 0.01
+  batch_size: 32
+  steps: 1200
+  gradient_clip_norm: 1.0
+  batch_index_stream_seed_source: training_seed_as_argument_to_train_pipeline
+  compute_constant_across_n_frac: true
+  compute_constant_disclosure: >-
+    training step count and batch size are held constant across n_frac; only
+    the training-window POOL from which batches are drawn changes. this is a
+    "same-compute, different-data" scan, not a "same-epochs, different-data"
+    scan.
+
+evaluation:
+  forecast_samples: 20
+  eval_sampling_seed_rule: 800000_plus_training_seed_set_immediately_before_evaluation
+  CRPS_normalization: divide_by_train_channel_mean_absolute_deviation
+  # normalizer uses the FULL (n_frac=1) train split for each channel so that the
+  # normalizer does not shift with the sub-sample; this is a cross-condition
+  # comparability requirement.
+
+judgment:
+  layer: per_dataset_independent_no_cross_dataset_aggregation
+  primary_dataset: ETTh1
+  # each dataset produces its own verdict. no pooled or omnibus test.
+  contrast_V_pair:
+    small_V: 64
+    large_V: 1024
+  delta_definition: (CRPS_V64_minus_CRPS_V1024)_divided_by_CRPS_V1024_after_seed_mean_within_channel
+  per_n_summary: median_across_channels_of_channel_delta
+  judgment_statistic: delta_n_full_minus_delta_n_smallest
+  # judgment_statistic > 0 with 95% CI lower endpoint > 0 => small-V advantage
+  # SHRINKS as n grows (matches theory prediction).
+  bootstrap:
+    replicates: 10000
+    seed: 918279
+    confidence: 0.95
+    resample_unit: channels_within_dataset
+    method: sample_channels_with_replacement_then_recompute_the_judgment_statistic
+  pass_rule: bootstrap_ci95_lower_endpoint_of_judgment_statistic_strictly_greater_than_zero
+  gate: false
+  interpretation: >-
+    directional test of "small-vocab advantage shrinks with n" on the same
+    scratch family used by P12. non-parametric, non-mechanistic; does not
+    reweight or reinterpret the earlier p10 and p12 verdicts.
+  frozen_verdicts_untouched: [P8, P8_ext, P10, P12, P13]
+  descriptive_supplement: per_n_argmin_V_from_ETTh1_and_ETTm1_full_surfaces
+  no_cross_dataset_aggregation: true
+
+queue:
+  ordering: judgment_units_first_then_descriptive_surface
+  judgment_unit_definition: V_in_[64, 1024]_and_n_frac_in_[n1_16, n1_1]
+  descriptive_unit_definition: any_task_not_in_judgment_unit
+  expected_task_count:
+    descriptive_surface_total: 180
+    judgment_layer_total: 120
+    total_before_missing_dataset_skips: 300
+    per_dataset_judgment: 20
+    per_dataset_full_surface: 90
+
+escalation_ladder:
+  status: preregistered_but_not_authorized_to_execute
+  note: >-
+    if ETTh1/ETTm1 full-surface argmin_V pins the grid edge at every n, or
+    per-dataset judgments are broadly NOT_CONFIRMED, the recorded upgrade
+    option is to rerun on a larger dataset (electricity full-channel pool).
+    it was not executed; this runner does not self-trigger the upgrade.
+
+preflight:
+  dataset: ETTh1
+  V: 64
+  n_frac_label: n1_16
+  seed: 6401
+  gates:
+    losses_all_finite: true
+    embedding_rows_match_V: true
+    output_head_rows_match_V: true
+    metrics_rows_equal_channels: true
+    normalized_crps_finite_and_positive: true
+  eta_estimate_formula: ceil(n_active_tasks / G_gpus) * t_job_max_seconds + 600
+
+execution:
+  authoritative_host: gpu-server
+  python_env: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  output_root: /PATH/TO/WORKSPACE/p16_vocab_n
+  code_root: /PATH/TO/WORKSPACE/code_p16
+  local_artifact_root: results/p16_vocab_n
+  tmux_session: p16-vocabn
+  gpu_pool: [5, 6, 7]
+  num_shards: 3
+  gpu_pool_disclosure: >-
+    This experiment uses GPUs 5, 6 and 7 only.
+  polling_for_missing_datasets:
+    weather_and_traffic_only: true
+    interval_seconds: 1200
+    max_hours: 3
+    on_deadline_missing: log_and_skip_dataset_no_further_action

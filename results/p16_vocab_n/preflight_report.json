@@ -1,0 +1,55 @@
+{
+  "task": {
+    "job_id": "p16_preflight__ETTh1__V64__n1_16__seed6401",
+    "dataset": "ETTh1",
+    "dataset_index": 0,
+    "layer": "descriptive_surface",
+    "V": 64,
+    "n_code": 16,
+    "n_frac_label": "n1_16",
+    "seed": 6401,
+    "judgment_unit": true
+  },
+  "training_gates": {
+    "n_steps": 1200,
+    "losses_all_finite": true,
+    "initial_loss": 4.160060405731201,
+    "final_loss": 0.7190759181976318,
+    "final_leq_initial": true,
+    "steps_match_1200": true
+  },
+  "train_wallclock_seconds": 64.41068178298883,
+  "eval_wallclock_seconds": 24.432238617970143,
+  "t_job_seconds": 88.84292040095897,
+  "n_channels": 7,
+  "full_train_pool_size": 72268,
+  "kept_train_pool_size": 4516,
+  "per_channel_kept_windows": {
+    "HUFL": 643,
+    "HULL": 670,
+    "MUFL": 642,
+    "MULL": 647,
+    "LUFL": 658,
+    "LULL": 650,
+    "OT": 606
+  },
+  "metrics_row_count": 7,
+  "metrics_row_count_matches_channels": true,
+  "normalized_CRPS_min": 0.2588249208395328,
+  "normalized_CRPS_max": 1.2582390661520635,
+  "normalized_CRPS_all_finite_positive": true,
+  "G_free_gpus_reported_by_nvidia_smi": 6,
+  "G_effective_for_eta": 3,
+  "gpu_pool_frozen": [
+    5,
+    6,
+    7
+  ],
+  "n_tasks_expected": 300,
+  "eta_seconds_300_tasks_on_3_gpus": 9484.292040095897,
+  "eta_hours_300_tasks_on_3_gpus": 2.6345255666933047,
+  "nvidia_smi_raw": "0, 1, 0\n1, 14958, 0\n2, 1, 0\n3, 1, 0\n4, 1, 0\n5, 1510, 24\n6, 1, 0\n7, 1, 0\n",
+  "created_at_utc": "2026-07-22T00:57:53.346294+00:00",
+  "source_git_hash": "ebda877a2258a64397cb3ac01824b791d89262a6",
+  "protocol_sha256": "067de3b43f801b12e0cce016d90fc3da42b0f6cc787ec5520b474bd6dc910c94"
+}

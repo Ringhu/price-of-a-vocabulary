@@ -1,0 +1,21 @@
+{
+  "arms": {
+    "original_checkpoint": 4096,
+    "reset_finetune": 256,
+    "scratch": 1024,
+    "surgery_finetune": 1024
+  },
+  "cannot_reverse_e8_transfer_verdict": true,
+  "configurations": 97,
+  "created_at_utc": "2026-07-16T06:25:34.178776+00:00",
+  "error_jobs": 0,
+  "jobs": 388,
+  "judgment_eligible": false,
+  "median_relative_delta_vs_original": {
+    "reset_finetune": NaN,
+    "scratch": NaN,
+    "surgery_finetune": NaN
+  },
+  "primary_metric": "mean_weighted_sum_quantile_loss",
+  "status": "COMPLETED_DESCRIPTIVE"
+}

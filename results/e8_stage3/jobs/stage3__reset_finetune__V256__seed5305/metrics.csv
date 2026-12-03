@@ -1,0 +1,8 @@
+job_id,stage,arm,V,B,seed,cluster_id,dataset,domain,split,horizon,n_eval_windows,normalized_CRPS
+stage3__reset_finetune__V256__seed5305,3,reset_finetune,256,253,5305,ETTh1/HUFL,ETTh1,HUFL,test,1,3484,1.2299779290460677
+stage3__reset_finetune__V256__seed5305,3,reset_finetune,256,253,5305,ETTh1/HULL,ETTh1,HULL,test,1,3484,0.46907370729505504
+stage3__reset_finetune__V256__seed5305,3,reset_finetune,256,253,5305,ETTh1/MUFL,ETTh1,MUFL,test,1,3484,1.250146270393039
+stage3__reset_finetune__V256__seed5305,3,reset_finetune,256,253,5305,ETTh1/MULL,ETTh1,MULL,test,1,3484,0.4681598475914612
+stage3__reset_finetune__V256__seed5305,3,reset_finetune,256,253,5305,ETTh1/LUFL,ETTh1,LUFL,test,1,3484,0.6877822810192434
+stage3__reset_finetune__V256__seed5305,3,reset_finetune,256,253,5305,ETTh1/LULL,ETTh1,LULL,test,1,3484,0.3176197413864786
+stage3__reset_finetune__V256__seed5305,3,reset_finetune,256,253,5305,ETTh1/OT,ETTh1,OT,test,1,3484,0.19706219458951393

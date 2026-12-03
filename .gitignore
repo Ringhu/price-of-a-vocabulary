@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+build/
+*.egg-info/
+# datasets and model weights are never committed
+data/
+datasets/
+checkpoints/
+paper_figs/out/
+artifacts/**/*manifest*.json
+artifacts/**/*.png
+artifacts/supplement/p14_p19_tables.generated.tex
+runs/

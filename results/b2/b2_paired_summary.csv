@@ -1,0 +1,2 @@
+contrast,median_difference,mean_difference,cluster_bootstrap_ci_low,cluster_bootstrap_ci_high,cluster_count,CI_label,TokenScore_pooled_median,CV3_pooled_median,negative_gate_triggered
+TokenScore_minus_CV3,0.0,0.018627619633742102,0.0,0.048498404091859,3,exploratory,0.0328196974334208,0.0,False

@@ -1,0 +1,33 @@
+schema_version: 1
+experiment: e3_output_vocab
+run_id: e3_output_vocab_v1
+status: preregistered
+constants: tsrd_lab/configs/phase0_constants.yaml
+output_dir: results/e3_output_vocab
+prerequisite: results/e1a_tightness/verdict.json
+engine: multinomial_sufficient_iid_pairs
+process:
+  kind: ar1
+  phi: 0.6
+  sigma: 1.0
+input_grid:
+  B_in: 32
+  range_std: 4.0
+output_grid:
+  kind: eighth_octave
+  min_B: 8
+  max_B: 1024
+  reference_B: 4096
+n_grid: [8192, 65536, 524288]
+seeds:
+  start: 0
+  count: 30
+criteria:
+  C_proved: 4.0
+  epsilon_num: 0.001
+  Q_max: 4.001
+  fail_fast: true
+continuous_limit:
+  expected_order: -1.0
+  slope_tolerance: 0.35
+  status: descriptive_non_gate

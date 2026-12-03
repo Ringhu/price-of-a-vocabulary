@@ -1,0 +1,180 @@
+schema_version: 1
+run_id: p18_factorial_v1
+experiment: p18_dual_vocab_factorial_input_vs_output
+signal: P18
+status: preregistered_frozen_before_any_result
+description: >-
+  fixed before any p18 result exists. this experiment is descriptive: it
+  produces the 3x3 factorial surface of input vocabulary (V_in) x output
+  vocabulary (V_out) trained-from-scratch under the P15 recipe, with no
+  pass/fail line.
+
+purpose: >-
+  the theory separates input vocabulary (which allocates data across
+  history-conditioned contexts and controls the estimation-error term) from
+  output vocabulary (which controls the numerical resolution of the predictive
+  distribution and the quantization-distortion term). P12 confirmed that on
+  ETTh1 a jointly-smaller V (input=output=1024) beats V=4096 in the small-n
+  regime; P18 asks whether the improvement is coming from the input side, the
+  output side, or an interaction, by turning the two knobs independently on a
+  3x3 grid. the diagonal cells (V_in=V_out) are NOT directly comparable to P12
+  because P12 used tied embeddings while P18 uses split-segment untied
+  embeddings; the P18 diagonal is included so all nine cells sit under the same
+  architecture. no cell overrides the P12 or p10 results.
+
+base:
+  config_file: e8_preregistered.yaml
+  config_sha256: 97e542fee1d0cb86fb182813ebb4a83db16acf61290f49f9f67f9b04e30f5ffd
+  runner_file: run_e8_chronos.py
+  runner_sha256: 1a18b64181aa218dc0cc245a8cf5902083e55e2dbcb1c5eb5b235938732773b3
+  reused_functions:
+    - split_indices
+    - selected_train_endpoints
+    - evaluation_endpoints
+    - sample_crps
+    - sha256
+    - git_hash
+    - utc_now
+  base_files_must_not_be_modified: true
+  family_used: scratch
+  notes: >-
+    P18 imports run_e8_chronos to reuse the data-selection, split, and
+    evaluation-endpoint helpers, and reuses the sample_crps implementation. It
+    does NOT reuse e8.configure_pipeline, e8.train_pipeline, or
+    e8.evaluate_pipeline because those wire in the single-vocab
+    MeanScaleUniformBins tokenizer; P18 needs a split-segment vocabulary and
+    replaces those three functions with dual-vocab equivalents inside its own
+    runner. Compatibility with e8 is enforced through a per-value assertion
+    that the P18 bin edges (each of the two segments) match the e8 formula for
+    a matching B (see test_p18_factorial.py).
+
+design:
+  motivation: >-
+    factorize the P12 confirmation into an input-side effect, an output-side
+    effect, and a possible interaction, using a 3x3 grid of vocabulary sizes on
+    the same real architecture (Chronos-t5-tiny) and the same training recipe
+    as P15.
+  V_in_grid: [256, 1024, 4096]
+  V_out_grid: [256, 1024, 4096]
+  V_to_B_formula: V_minus_n_special_tokens_minus_one
+  n_special_tokens: 2
+  # B_in = V_in - 3; B_out = V_out - 3 (mirrors the e8 / Chronos convention on each side)
+  V_total_formula: n_special_tokens_plus_B_in_plus_B_out
+  # V_total = 2 + B_in + B_out; both segments share the same embedding table but
+  # occupy disjoint id ranges. input segment ids run from 2 to 2+B_in-1; output
+  # segment ids run from 2+B_in to 2+B_in+B_out-1. pad_id=0, eos_id=1.
+  seeds: [6501, 6502, 6503, 6504, 6505]
+  training_recipe_matches: P15_scratch
+  steps_must_equal: 1200
+  batch_size_must_equal: 32
+  learning_rate: 5.0e-4
+  weight_decay: 0.01
+  gradient_clip_norm: 1.0
+  optimizer: AdamW
+
+data:
+  authoritative_root: /PATH/TO/DATA
+  datasets:
+    - name: ETTh1
+      file: ETTh1.csv
+      domain_columns: [HUFL, HULL, LUFL, LULL, MUFL, MULL, OT]
+      # Domain-column list is the e8 ETTh1 set but sorted alphabetically for
+      # channel-independent bookkeeping. Split and window construction reuse
+      # e8.split_indices / e8.selected_train_endpoints with train_fraction=1.0
+      # (below), i.e. all context-target sliding windows in the 0.6 train span.
+  split:
+    train: 0.6
+    dev: 0.2
+    test: 0.2
+    chronology_preserved: true
+  train_fraction: 1.0
+  # unlike e8 (which trains on 10% of training windows for a small-n regime),
+  # P18 uses the full training pool to match P15's recipe.
+  context_length: 128
+  prediction_length_primary: 1
+  value_range_scaled_R_out: 15.0
+  # matches e8_preregistered.yaml theory_selection.R_out_scaled
+
+training:
+  optimizer: AdamW
+  learning_rate: 5.0e-4
+  weight_decay: 0.01
+  batch_size: 32
+  steps: 1200
+  gradient_clip_norm: 1.0
+  batch_index_stream_seed_source: training_seed_as_argument_to_train_dual_vocab
+  compute_constant_across_cells: true
+  compute_constant_disclosure: >-
+    steps, batch_size and optimizer are held constant across the 3x3 cells.
+    Only the tokenizer (V_in, V_out) and the resulting embedding table changes.
+
+evaluation:
+  split_used_for_metrics: test
+  eval_windows_per_channel: 1000
+  eval_window_selection: evenly_spaced_over_test_split_via_linspace_integer_indices
+  # matches e8.evaluation_endpoints with limit=1000: identical formula
+  # `endpoints[linspace(0, len-1, 1000)]`.
+  forecast_samples: 20
+  eval_sampling_seed_rule: 700000_plus_training_seed_set_immediately_before_evaluation
+  # matches P15's eval seed rule.
+  CRPS_normalization: divide_by_train_domain_mean_absolute_deviation
+  # matches e8.evaluate_pipeline: normalizer = mean(|values - mean(values)|)
+  # over the FULL train span (train_end from split_indices).
+
+summarization:
+  per_cell_median_rule: median_over_seeds_and_channels
+  # per cell -> 5 training seeds x 7 channels = 35 normalized_CRPS values;
+  # median over all 35 is the point estimate. secondary: mean, and per-channel
+  # seed-mean pivot for a second-tier surface.
+  relative_ratios_reported:
+    - baseline_diag_4096: relative_delta_versus_cell_Vin4096_Vout4096
+    - argmin_cell: relative_delta_versus_argmin_cell_over_grid
+  bootstrap:
+    unit: channel
+    replicates: 10000
+    seed: 918281
+    confidence: 0.95
+    resample_rule: sample_channels_with_replacement_within_each_cell_then_recompute_median_or_delta
+    # matches e8 / P12 cluster-bootstrap semantics: cluster is the channel
+    # (ETTh1/<column>) and the resample is sample-with-replacement of clusters.
+  no_pass_fail_line: true
+  purpose_of_bootstrap: descriptive_ci_only_no_judgment
+
+adjacency_to_frozen_verdicts:
+  frozen_verdicts_untouched: [P8, P8_ext, P10, P12, P13, P15, P16]
+  comparison_to_P12: forbidden_because_p18_diagonal_uses_split_segment_untied_embeddings
+  # Any downstream write-up must state this in each place where a P18 diagonal
+  # number is mentioned next to a P12 number.
+
+preflight:
+  V_in: 256
+  V_out: 4096
+  seed: 6501
+  gates:
+    losses_all_finite: true
+    embedding_rows_match_V_total: true
+    normalized_crps_in_expected_range_low: 0.1
+    normalized_crps_in_expected_range_high: 1.5
+    input_token_ids_in_input_segment_only: true
+    label_token_ids_in_output_segment_only: true
+    logits_softmax_normalized_on_output_segment: true
+    metrics_csv_columns_intact: true
+    done_marker_idempotent: true
+  eta_estimate_formula: t_preflight_seconds_times_45_jobs
+
+execution:
+  authoritative_host: gpu-server
+  python_env: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  output_root: /PATH/TO/WORKSPACE/p18_factorial
+  code_root: /PATH/TO/WORKSPACE/code_p18
+  local_artifact_root: results/p18_factorial
+  tmux_session: p18-factorial
+  gpu_pool: [2]
+  num_shards: 1
+  gpu_pool_disclosure: >-
+    This experiment runs on GPU 2 only.
+
+execution_order:
+  ordering: V_in_ascending_then_V_out_ascending_then_seed_ascending
+  total_jobs: 45
+  # 3 x 3 x 5 = 45; single-GPU serial, ~1-2 minutes per job, ~1-1.5h total.

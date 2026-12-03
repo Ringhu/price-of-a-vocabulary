@@ -1,0 +1,12 @@
+{
+  "classification": "PASS",
+  "completed": true,
+  "experiment": "E-1a/P11''",
+  "max_abs_simulation_error": 0.08437817586771412,
+  "min_tolerance_margin": 0.173193145767551,
+  "passed": true,
+  "points": 900,
+  "raw_runs": 27000,
+  "rho_exact_max": 0.7978829106275526,
+  "rho_exact_min": 0.4698688544040805
+}

@@ -1,0 +1,26 @@
+{
+  "job_id": "stage3__surgery_finetune__V1024__seed5301",
+  "stage": 3,
+  "arm": "surgery_finetune",
+  "V": 1024,
+  "seed": 5301,
+  "promotion_role": "mechanical_stage2_winner",
+  "status": "COMPLETE",
+  "completed_at_utc": "2026-07-14T20:51:04.318148+00:00",
+  "n_sliding_windows": 7224,
+  "domain_window_counts": {
+    "ETTh1/HUFL": 1032,
+    "ETTh1/HULL": 1032,
+    "ETTh1/MUFL": 1032,
+    "ETTh1/MULL": 1032,
+    "ETTh1/LUFL": 1032,
+    "ETTh1/LULL": 1032,
+    "ETTh1/OT": 1032
+  },
+  "device": "cuda",
+  "source_git_hash": "5f18d95dcbecd2702e497176d678ff85a602d5e6",
+  "config_sha256": "a7d2e17aeb4237b4621bf43e3a9a870a3298caa7a76da60f9846e6d2dd51a5eb",
+  "stage3_protocol_sha256": "03733a2daa16d977326b36657a57c067a19700b8ade2343332ba91b53f73a80b",
+  "judgment_eligible": false,
+  "interpretation": "descriptive supplement; cannot reverse Stage-2 P10 verdict"
+}

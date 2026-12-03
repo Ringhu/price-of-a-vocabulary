@@ -1,0 +1,169 @@
+# P15-H96-LTSF descriptive supplementary evaluation.
+#
+# Status is descriptive-only: this experiment
+# has NO decision line, does NOT modify any earlier verdict, and reuses the P15
+# phase-1 weights *as-is* (no retraining, no fine-tuning, no head resizing).
+#
+# Purpose: check whether the P15 "V=1024 beats V=4096" ordering (already
+# CONFIRMED under the h=1 single-step head) survives under the mainstream
+# long-horizon forecasting (LTSF) protocol -- lookback 96, roll 336 steps
+# autoregressively, score at horizons H in {96, 192, 336}.
+#
+# The evaluator uses ChronosPipeline.predict(prediction_length=H_max=336,
+# limit_prediction_length=False), which reduces to autoregressive rollout in
+# steps of chronos_config.prediction_length=1 (the training horizon). Each 1-step
+# window: sample -> tokenizer.output_transform -> take per-window median across
+# the 20 sample paths -> append to context -> tokenize -> generate next.
+
+experiment: P15-H96-LTSF
+signal: descriptive_supplement_no_decision_line
+status: preregistered_frozen_before_any_result
+run_id: p15_h96_ltsf_v1
+evaluation_section: 'LTSF supplementary evaluation'
+
+# Upstream files fixed before the runs. This runner MUST NOT modify them; SHA256 is verified
+# at startup.
+base:
+  code_p15_dir: /PATH/TO/WORKSPACE/code_p15_h96
+  config_file: e8_preregistered.yaml
+  config_sha256: 97e542fee1d0cb86fb182813ebb4a83db16acf61290f49f9f67f9b04e30f5ffd
+  runner_file: run_e8_chronos.py
+  runner_sha256: 1a18b64181aa218dc0cc245a8cf5902083e55e2dbcb1c5eb5b235938732773b3
+  p15_protocol_file: p15_replication.yaml
+  p15_protocol_sha256: a134d217583bbe6f24edf77dcaae1a2d83dae19deeec1a686ce122bdae7e76e6
+  p15_runner_file: run_p15_replication.py
+  p15_runner_sha256: 3c374d16df48dd49839d1f2d4fa1659d801a08e1e82dcbb8d7f25b5352f80bc7
+
+# The 70 phase-1 checkpoints are the sole training artifact reused; no retraining.
+phase1_weights:
+  source_root: /PATH/TO/WORKSPACE/p15_replication/jobs
+  expected_count: 70
+  filename: model_state.pt
+  sentinel: DONE_PHASE1
+  loading_rule: >-
+    For each (dataset, V, seed), rebuild the exact scratch pipeline
+    (chronos_integration.run_e8_chronos.configure_pipeline with arm=scratch,
+    the P15 base config, and the same seed), then torch.load model_state.pt
+    with weights_only=True and load_state_dict(state, strict=True). The
+    tokenizer and vocabulary parameters MUST match the training run byte-for-byte.
+
+design:
+  V_pair: [1024, 4096]
+  V_reference: 1024              # descriptive contrast direction (matches P15)
+  V_baseline: 4096
+  seeds: [6301, 6302, 6303, 6304, 6305]
+  datasets: [ETTh2, ETTm1, ETTm2, electricity, exchange_rate, traffic, weather]
+  expected_evaluations: 70       # = 7 datasets x 2 V x 5 seeds
+
+# LTSF setting parameters. Frozen before any result.
+ltsf:
+  lookback: 96                   # override of base data.context_length=128
+  H_max: 336                     # total rollout horizon
+  H_cutpoints: [96, 192, 336]    # metrics reported at each cut, in this order
+  H_cutpoints_are_prefixes: true # H=192 metric uses the first 192 steps of the H=336 rollout
+  prediction_length_kwarg: 336   # value passed to ChronosPipeline.predict
+  limit_prediction_length: false # required so the pipeline warns instead of raising
+  chronos_rollout_semantics: >-
+    Chronos-t5-tiny was trained with chronos_config.prediction_length=1. Calling
+    predict(prediction_length=336) invokes 336 sequential single-step generations;
+    at each step the per-sample-path token is decoded via
+    tokenizer.output_transform, the per-window sample median is appended to the
+    running context, and the next step is generated. This IS the standard chronos
+    autoregressive rollout; the fact that the training horizon was 1 is exactly
+    what this descriptive supplement measures.
+  forecast_samples: 20
+
+# Evaluation window selection: 100 per channel, deterministic linspace inside the
+# LTSF-valid endpoint range. Endpoint must satisfy endpoint - lookback >= 0 and
+# endpoint + H_max <= len(values); the runner uses the intersection with the test
+# split [max(lookback, test_start), len(values) - H_max]. If a channel has fewer
+# than the target windows in that range, all valid endpoints are used.
+evaluation:
+  windows_per_channel_target: 50        # downgraded from 100 after preflight ETA (see below)
+  windows_per_channel_max: 100
+  windows_per_channel_downgrade_to: 50
+  budget_note: >-
+    Preflight (GPU0, ETTm1/V=1024/seed=6301) measured a steady-state
+    rollout cost of ~0.61 s per window (H=336, 20 samples, batch=8). Full-run
+    projection at 100 windows per channel is ~114k windows / 0.61 s ~ 19.3 h on
+    a single GPU, exceeding the 14 h single-GPU budget. windows_per_channel_target is set to 50 (single-GPU projection
+    ~9.7 h). Additional shards on idle GPU2..7 may still run at 50 windows;
+    keeping the target uniform avoids a mixed-window aggregation across shards.
+  window_selection: evenly_spaced_deterministic_via_linspace_ints
+  endpoint_constraint: 'endpoint - lookback >= 0 AND endpoint + H_max <= len(values)'
+  endpoint_range_source: test_split_from_base_config
+  eval_batch_size: 8                    # smaller than P15 (16) because H=336 is heavy
+
+# Metrics.
+metrics:
+  train_mad:
+    definition: 'mean(|train_values - mean(train_values)|)'
+    scope: 'per (dataset, channel), computed from the base config train split'
+  normalized_crps:
+    definition: 'mean over h in 1..H of sample_crps(samples[:, h-1], target[h-1]) / train_MAD'
+    per_step_crps: 'mean(|s_i - t|) - 0.5 * mean(|s_i - s_j|)  (P15 sample_crps, unchanged)'
+    reported_at: [96, 192, 336]
+    output_column: normalized_CRPS
+    z_score: false            # CRPS is scale-normalized by train-MAD, not by std
+  z_scored_mae:
+    point_prediction: 'per-step sample median: median(samples[:, h-1]) across sample paths'
+    z_score_rule: 'subtract train mean and divide by train std, applied to both the point prediction and the target before differencing'
+    definition: 'mean over h in 1..H of |median(samples[:, h-1]) - target[h-1]| / train_std'
+    reported_at: [96, 192, 336]
+    output_column: z_MAE
+  z_scored_mse:
+    point_prediction: 'per-step sample median: median(samples[:, h-1]) across sample paths'
+    z_score_rule: 'subtract train mean and divide by train std, applied to both the point prediction and the target before differencing (squared)'
+    definition: 'mean over h in 1..H of ((median(samples[:, h-1]) - target[h-1]) / train_std) ** 2'
+    reported_at: [96, 192, 336]
+    output_column: z_MSE
+
+# Contrast. Descriptive, no decision line, no bootstrap-based PASS/FAIL.
+contrast:
+  scope: per_dataset_per_horizon_per_metric_independent
+  delta_definition: >-
+    Within (dataset, V), take the seed-mean of the metric per channel; then for
+    each channel compute (metric_V1024 - metric_V4096) / metric_V4096; report
+    the median across channels and a 95% bootstrap CI over channels.
+  bootstrap:
+    replicates: 10000
+    seed: 918281              # preregistered value; disjoint from 918273/918277/918278
+    confidence: 0.95
+    unit: channel_nested_in_dataset
+  verdict: NONE               # descriptive_only; no PASS/FAIL emitted
+  reporting: >-
+    Report signed relative gap and its CI. Do not print CONFIRMED / NOT_CONFIRMED.
+    Do not aggregate across datasets. Do not aggregate across horizons or metrics.
+
+# Preflight: 1 weight, 1 channel, 5 windows, all three cutpoints computed.
+preflight:
+  dataset: ETTm1
+  V: 1024
+  seed: 6301
+  channel: HUFL
+  windows: 5
+  purpose: >-
+    confirm output shape (windows, num_samples, H_max), all finite, monotone
+    reasonable error growth H96 -> H192 -> H336; produce a per-window wallclock
+    for capacity planning.
+
+execution:
+  output_root: /PATH/TO/WORKSPACE/p15_h96_ltsf
+  logs_root: /PATH/TO/WORKSPACE/p15_h96_ltsf/logs
+  tmux_session_name: p15-h96
+  gpu_policy: >-
+    Main shard on GPU0. Before launching any additional shard the runner
+    operator must re-check `nvidia-smi` and reject GPU1 unconditionally; only
+    GPUs 2..7 with <100MiB used memory and zero compute processes may host a
+    new shard. Idempotence is provided by (dataset, V, seed) DONE_H96 markers.
+  source_git_hash: ebda877a2258a64397cb3ac01824b791d89262a6
+  resume_marker: DONE_H96
+  resume_stub: RESUME_H96
+  respect_upstream_locks: true  # never touch p15_replication/jobs/**/DONE_PHASE*
+
+boundaries:
+  frozen_p15_files_read_only: true
+  frozen_p15_verdict_untouched: true
+  no_retraining_allowed: true
+  no_git_commit_this_experiment: true
+  no_local_dataset_copy: true

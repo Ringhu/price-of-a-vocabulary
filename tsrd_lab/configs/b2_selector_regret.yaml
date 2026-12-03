@@ -1,0 +1,66 @@
+schema_version: 1
+run_id: b2_selector_regret_20260717
+status: frozen
+date: '2026-07-17'
+prediction: descriptive_TokenScore_vs_nested_CV
+frozen_e5_config: tsrd_lab/configs/e5_e11_tokenscore.yaml
+frozen_e5_output: /PATH/TO/WORKSPACE/e5_e11_tokenscore_v1
+execution:
+  host: gpu-server
+  python: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  output_root: /PATH/TO/WORKSPACE/b_experiments/b2
+  workers: 8
+real_domain:
+  n_series: 107
+  datasets: {ETTh1: 7, Electricity: 50, Traffic: 50}
+  outer_train_fraction: 0.80
+  outer_test_fraction: 0.20
+  B: [8, 16, 32, 64, 128, 256, 512, 1024]
+  tokenizer: tied_uniform_training_mean_absolute_scale_tail_probability_1_over_B
+  estimator: {kind: count, order: 1, alpha: 1.0, backoff: true}
+  metric: raw_CRPS
+TokenScore:
+  decision_source: frozen_real_decisions_csv
+  formula: D_hat_out_plus_c_times_R_times_Psi_hat_n
+  c: 0.1
+  recalibration_forbidden: true
+nested_cv:
+  kind: three_fold_expanding_window
+  break_formula: e_r=floor(T_tr*(0.4+0.2*r)),r=0,1,2,3
+  folds:
+    - {r: 1, train: '[0,e_0)', validation: '[e_0,e_1)'}
+    - {r: 2, train: '[0,e_1)', validation: '[e_1,e_2)'}
+    - {r: 3, train: '[0,e_2)', validation: '[e_2,e_3)'}
+  weighting: validation_target_count
+  context_may_cross_fold_boundary: true
+  all_fitted_objects_use_only_fold_training_prefix: true
+  tie_break: smallest_B
+  guard: e0_at_least_k_plus_1_and_each_validation_has_target
+inner_holdout_sensitivity:
+  fraction: 0.20
+  selection_not_used_to_choose_between_cv_methods: true
+arms: [TokenScore, CV3, inner_holdout20, fixed_32, fixed_64, fixed_256, oracle]
+inference:
+  primary: paired_regret_difference
+  dataset_cluster_bootstrap_replicates: 10000
+  dataset_cluster_bootstrap_seed: 20260717
+  cluster_count: 3
+  cluster_CI_label: exploratory
+  report_per_dataset: true
+  exact_oracle_selection_rate: true
+moving_block_sensitivity:
+  seeds: 30
+  seed_values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+  seasonal_block_length: {ETTh1: 24, Electricity: 24, Traffic: 24}
+  do_not_mix_with_cluster_bootstrap: true
+cost_columns: [tokenizer_fit, count_fit, validation_prediction, outer_refit]
+synthetic_supplement:
+  enabled: true
+  processes:
+    - {name: ar1, kind: ar1, phi: 0.6, order: 1}
+    - {name: ar2, kind: gaussian_ar, phi: [0.4, 0.2], order: 2}
+  n: [2000, 8000, 32000, 128000]
+  seeds: 30
+  metric: est_W1
+  w1: {pad: 8.0, n_grid: 4000}
+

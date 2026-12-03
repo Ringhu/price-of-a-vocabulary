@@ -1,0 +1,35 @@
+{
+  "B_out": [
+    8,
+    16,
+    32,
+    64,
+    128
+  ],
+  "cannot_reverse_minimal_P8_verdict": true,
+  "created_at_utc": "2026-07-14T21:34:53.584090+00:00",
+  "error_rows": 0,
+  "judgment_eligible": false,
+  "losses": [
+    "discrete_crps",
+    "nll"
+  ],
+  "parameter_regimes_executed": [
+    "native"
+  ],
+  "population_floor_rows": 100,
+  "rows": 300,
+  "seeds": [
+    4201,
+    4202,
+    4203
+  ],
+  "settings": [
+    "class_c_realizable_cubic_bspline",
+    "class_c_realizable_fourier",
+    "misspecified_AR1",
+    "misspecified_AR2"
+  ],
+  "status": "COMPLETED_DESCRIPTIVE",
+  "strong_claim_allowed": false
+}

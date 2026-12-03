@@ -1,0 +1,22 @@
+{
+  "signal": "P8_ext",
+  "judgment_eligible": true,
+  "passed": false,
+  "criterion": "B_ci_upper_strictly_less_than_A_ci_lower",
+  "estimand": "ols_slope_of_log_seed_mean_w1_on_log_B_out_over_registered_grid_8_to_512",
+  "estimand_note": "new estimand on the extended registered B range; not a pure precision replication of P8",
+  "A_exponent": -0.019012922795585106,
+  "A_ci_lower": -0.028128537856843654,
+  "A_ci_upper": -0.010012324947584738,
+  "B_exponent": -0.030921552131637095,
+  "B_ci_lower": -0.04518908288583029,
+  "B_ci_upper": -0.017134582714552534,
+  "interpretation": "CI separation criterion not met at the pre-declared larger scale and wider B range; neither P8 nor P8_ext is confirmed. Two non-confirmations do not constitute evidence of mechanism absence.",
+  "sequential_testing_disclosure": {
+    "ci_type": "marginal_95_percentile_bootstrap_seed_cluster",
+    "multiplicity_adjustment": "none_across_P8_and_P8_ext_disclosed",
+    "planning": "post_hoc_initiated_after_observing_P8_point_estimates",
+    "reporting": "dual_reporting_of_both_scales_mandatory_regardless_of_outcome",
+    "p8_verdict": "NOT_CONFIRMED_permanently_retained_at_registered_scale"
+  }
+}

@@ -1,0 +1,4 @@
+process,population_oracle_slope,n_points
+ar1_phi_0.6,0.3292481250360579,5
+ar2,0.1915037499278844,5
+sine_manifold,0.2707518749639421,5

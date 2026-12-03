@@ -1,0 +1,269 @@
+schema_version: 1
+run_id: p18_ext_factorial_v1
+experiment: p18_ext_dual_vocab_factorial_two_new_datasets
+signal: P18_ext
+status: preregistered_frozen_before_any_result
+description: >-
+  fixed before any p18-ext result exists. this experiment is descriptive
+  with no pass/fail line: it reports two 3x3 surfaces.
+
+purpose: >-
+  P18 (ETTh1) found that on the split-segment factorial the output vocabulary
+  drives the effect and the input vocabulary is essentially null. P18-ext runs
+  the same 3x3 (V_in x V_out) grid on two additional datasets picked from P15's
+  confirmed set: ETTm1 (P15 CONFIRMED, -7.3%, same seven-channel structure as
+  ETTh1 but four-times denser sampling) and traffic (P15's strongest effect at
+  -20.5%, thirty-two channels sampled via default_rng(424242)). This says
+  whether the input-vs-output asymmetry seen on ETTh1 is dataset-specific or
+  the general pattern. No pass/fail line -- descriptive only.
+
+base:
+  config_file: e8_preregistered.yaml
+  config_sha256: 97e542fee1d0cb86fb182813ebb4a83db16acf61290f49f9f67f9b04e30f5ffd
+  runner_file: run_e8_chronos.py
+  runner_sha256: 1a18b64181aa218dc0cc245a8cf5902083e55e2dbcb1c5eb5b235938732773b3
+  p18_runner_file: run_p18_factorial.py
+  p18_runner_sha256: 78650eaa892801e9e8d4423a357a5e5d0783bafe71a8c09d0cdc71501d240155
+  p18_protocol_file: p18_factorial.yaml
+  p18_protocol_sha256: 5130b651948797bf21690563d0244e88f311d41dae449a92b67e9f62333fbcb0
+  p15_runner_file: run_p15_replication.py
+  p15_runner_sha256: 3c374d16df48dd49839d1f2d4fa1659d801a08e1e82dcbb8d7f25b5352f80bc7
+  reused_functions:
+    - split_indices
+    - selected_train_endpoints
+    - evaluation_endpoints
+    - sample_crps
+    - sha256
+    - git_hash
+    - utc_now
+  base_files_must_not_be_modified: true
+  family_used: scratch
+  notes: >-
+    P18-ext reuses the split-segment tokenizer, dual-vocab training loop,
+    dual-vocab evaluation, output-segment logits mask, and cluster bootstrap
+    from run_p18_factorial (imported as a module -- never modified). The only
+    additions are per-dataset data loading (with a traffic 32-channel sample
+    that reuses run_p15_replication.resolve_domain_columns bit-for-bit) and a
+    task manifest that carries the dataset field alongside V_in / V_out / seed.
+
+design:
+  motivation: >-
+    Extend the ETTh1 3x3 factorial to two new datasets to test whether the
+    output-drives-input-null pattern generalizes.
+  V_in_grid: [256, 1024, 4096]
+  V_out_grid: [256, 1024, 4096]
+  V_to_B_formula: V_minus_n_special_tokens_minus_one
+  n_special_tokens: 2
+  # B_in = V_in - 3; B_out = V_out - 3 (identical to P18)
+  V_total_formula: n_special_tokens_plus_B_in_plus_B_out
+  # V_total = 2 + B_in + B_out; pad_id=0, eos_id=1, then input segment then
+  # output segment; identical layout to P18.
+  seeds: [6501, 6502, 6503, 6504, 6505]
+  training_recipe_matches: P18
+  steps_must_equal: 1200
+  batch_size_must_equal: 32
+  learning_rate: 5.0e-4
+  weight_decay: 0.01
+  gradient_clip_norm: 1.0
+  optimizer: AdamW
+
+data:
+  authoritative_root: /PATH/TO/DATA
+  channel_subsample_rng_seed: 424242
+  channel_subsample_rule: numpy_default_rng_choice_replace_false_then_sorted
+  dataset_order: [ETTm1, traffic]
+  # Static per-dataset GPU pinning applied at execution time (execution block
+  # below); order here is preregistered but unrelated to shard assignment.
+  datasets:
+    - name: ETTm1
+      file: ETTm1.csv
+      header: first_row_is_column_names
+      exclude_columns: [date]
+      channel_policy: use_all
+      n_channels_used: 7
+      domain_columns_all: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      # Same domain-column semantics as P15 ETTm1; no sorting reorder because
+      # the list is preregistered. Alphabetical sort would give the same set
+      # (list content-wise) but different order, so we keep the P15 order as
+      # the authority.
+    - name: traffic
+      file: traffic.csv
+      header: first_row_is_column_names
+      exclude_columns: [date]
+      channel_policy: subsample_32_via_default_rng_424242
+      n_channels_used: 32
+      # Column selection uses run_p15_replication.resolve_domain_columns
+      # exactly, so the sampled 32 channels are bit-identical to those seen in
+      # P14 / P15 / P17. That function reads the CSV header, excludes 'date',
+      # applies numeric-first ordering, samples 32 indices from
+      # numpy.default_rng(424242).choice(len(candidate), size=32,
+      # replace=False), then final-sorts. Column list is NOT hard-coded so any
+      # future header change fails loudly instead of silently drifting.
+      known_sampled_columns_ordered:
+        - "12"
+        - "37"
+        - "55"
+        - "57"
+        - "70"
+        - "87"
+        - "93"
+        - "104"
+        - "107"
+        - "115"
+        - "201"
+        - "240"
+        - "257"
+        - "264"
+        - "275"
+        - "375"
+        - "394"
+        - "406"
+        - "449"
+        - "493"
+        - "560"
+        - "598"
+        - "608"
+        - "620"
+        - "622"
+        - "689"
+        - "721"
+        - "760"
+        - "765"
+        - "778"
+        - "812"
+        - "818"
+      known_sampled_columns_provenance: >-
+        Reproduced independently from traffic.csv with 862
+        non-date columns (0..860 plus OT); listed here for auditability only.
+        The runner does not read this list -- it recomputes the sample via
+        run_p15_replication.resolve_domain_columns and asserts equality.
+  split:
+    train: 0.6
+    dev: 0.2
+    test: 0.2
+    chronology_preserved: true
+  train_fraction: 1.0
+  # matches P18: full training pool per (dataset, channel), no subsampling.
+  context_length: 128
+  prediction_length_primary: 1
+  value_range_scaled_R_out: 15.0
+  # matches e8_preregistered.yaml theory_selection.R_out_scaled and P18.
+
+training:
+  optimizer: AdamW
+  learning_rate: 5.0e-4
+  weight_decay: 0.01
+  batch_size: 32
+  steps: 1200
+  gradient_clip_norm: 1.0
+  batch_index_stream_seed_source: training_seed_as_argument_to_train_dual_vocab
+  compute_constant_across_cells: true
+  compute_constant_disclosure: >-
+    steps, batch_size and optimizer are held constant across the 3x3 x 2
+    (dataset) grid. Only the tokenizer (V_in, V_out) and the resulting
+    embedding table changes per cell; the dataset changes per outer group.
+
+evaluation:
+  split_used_for_metrics: test
+  eval_windows_per_channel: 1000
+  eval_window_selection: evenly_spaced_over_test_split_via_linspace_integer_indices
+  # Identical to P18 evaluation_endpoints with limit=1000.
+  forecast_samples: 20
+  eval_sampling_seed_rule: 700000_plus_training_seed_set_immediately_before_evaluation
+  # matches P18.
+  CRPS_normalization: divide_by_train_domain_mean_absolute_deviation
+  # matches P18 / e8.evaluate_pipeline: normalizer = mean(|values - mean(values)|)
+  # over the FULL train span (train_end from split_indices).
+
+summarization:
+  per_cell_median_rule: median_over_seeds_and_channels_within_dataset
+  # per (dataset, cell) -> 5 seeds x n_channels values (7 for ETTm1, 32 for
+  # traffic); median over all values is the point estimate. secondary: mean,
+  # and per-channel seed-mean pivot for a second-tier surface.
+  relative_ratios_reported:
+    - baseline_diag_4096: relative_delta_versus_cell_Vin4096_Vout4096_within_dataset
+    - argmin_cell: relative_delta_versus_argmin_cell_within_dataset
+  bootstrap:
+    unit: channel
+    replicates: 10000
+    seed: 918281
+    confidence: 0.95
+    resample_rule: sample_channels_with_replacement_within_each_cell_then_recompute_median_or_delta
+    # matches P18 cluster-bootstrap semantics; cluster = channel within dataset.
+  no_pass_fail_line: true
+  purpose_of_bootstrap: descriptive_ci_only_no_judgment
+  design_status: descriptive_no_pass_fail_line
+
+adjacency_to_frozen_verdicts:
+  frozen_verdicts_untouched:
+    - P8
+    - P8_ext
+    - P10
+    - P12
+    - P13
+    - P14
+    - P15
+    - P16
+    - P17
+    - P18
+  comparison_to_P12: forbidden_because_p18_ext_diagonal_uses_split_segment_untied_embeddings
+  comparison_to_P15: >-
+    Descriptive comparison is fine -- both use scratch tiny with identical
+    training recipe -- but P15's split is tied-embedding single-vocab; P18-ext
+    uses split-segment untied. The diagonal cell of P18-ext (V_in=V_out=1024)
+    is NOT the same architecture as P15 V=1024; do not overload the numbers.
+  comparison_to_P18: >-
+    Direct comparison is expected: the ETTh1 P18 3x3 surface + these two 3x3
+    surfaces sit under the same architecture (split-segment scratch tiny),
+    same recipe (1200 steps, AdamW, batch 32, lr 5e-4), same tokenization
+    (mean-scale uniform bins with R=15), same eval (1000 test windows /
+    channel, normalized CRPS, forecast_samples=20, eval seed = 700000+seed),
+    same bootstrap (channel cluster, 10000 replicates, seed 918281, 95%).
+
+preflight:
+  cells:
+    - dataset: ETTm1
+      V_in: 256
+      V_out: 4096
+      seed: 6501
+    - dataset: traffic
+      V_in: 256
+      V_out: 4096
+      seed: 6501
+  gates:
+    losses_all_finite: true
+    embedding_rows_match_V_total: true
+    normalized_crps_in_expected_range_low: 0.02
+    normalized_crps_in_expected_range_high: 5.0
+    input_token_ids_in_input_segment_only: true
+    label_token_ids_in_output_segment_only: true
+    logits_softmax_normalized_on_output_segment: true
+    metrics_csv_columns_intact: true
+    done_marker_idempotent: true
+    two_datasets_produce_different_numbers: true
+  eta_estimate_formula: t_preflight_per_dataset_times_45_jobs_each
+
+execution:
+  authoritative_host: gpu-server
+  python_env: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  output_root: /PATH/TO/WORKSPACE/p18_ext_factorial
+  code_root: /PATH/TO/WORKSPACE/code_p18_ext
+  local_artifact_root: results/p18_ext_factorial
+  tmux_session: p18-ext
+  gpu_pool: [6, 7]
+  gpu_assignment_static:
+    ETTm1: 6
+    traffic: 7
+  gpu_pool_disclosure: >-
+    Static per-dataset pinning (ETTm1 on GPU6, traffic on GPU7) rather than
+    a shared queue; dataset-scoped shards are collision-free by
+    construction.
+  source_git_hash_env: TSRD_SOURCE_GIT_HASH
+  source_git_hash_expected: ebda877a2258a64397cb3ac01824b791d89262a6
+  num_shards_per_dataset: 1
+
+execution_order:
+  within_dataset: V_in_ascending_then_V_out_ascending_then_seed_ascending
+  total_jobs_per_dataset: 45
+  total_jobs_all_datasets: 90
+  # 3 x 3 x 5 = 45 per dataset; 2 datasets = 90 total.

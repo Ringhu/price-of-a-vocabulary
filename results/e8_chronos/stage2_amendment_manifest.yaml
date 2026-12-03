@@ -1,0 +1,64 @@
+schema_version: 1
+run_id: e8_chronos_v1_stage2_amendment
+signal: P10
+status: AUTHORIZED_POST_STAGE1_BY_USER
+judgment_eligible: true
+not_preregistered_before_stage1: true
+authorized_at_utc: '2026-07-14T19:48:21.149907+00:00'
+source_git_hash: 517d814d2a7ef178dc13690cb8d071343ce965c6
+base_config_sha256: a7d2e17aeb4237b4621bf43e3a9a870a3298caa7a76da60f9846e6d2dd51a5eb
+amendment_path: /PATH/TO/WORKSPACE/tsrd/chronos_integration/e8_stage2_amendment.yaml
+amendment_sha256: ed4ec56802d9c942ab058f36f9cbfaae3b670650eb0715218e4dad733c3f81b3
+mechanical_stage1_top2:
+  scratch:
+  - 1024
+  - 4096
+  original_checkpoint:
+  - 4096
+  surgery_finetune:
+  - 1024
+  - 512
+  reset_finetune:
+  - 256
+  - 512
+amended_promotions:
+  scratch:
+  - 1024
+  - 4096
+  original_checkpoint:
+  - 4096
+  surgery_finetune:
+  - 1024
+  - 512
+  - 256
+  - 4096
+  reset_finetune:
+  - 256
+  - 512
+p10_contrast:
+  arm: surgery_finetune
+  theory_V: 256
+  baseline_V: 4096
+  pair_selected_from_stage1_dev_crps: false
+  dev_selected_values_are_descriptive:
+  - 1024
+  - 512
+stage2:
+  seeds:
+  - 5301
+  - 5302
+  - 5303
+  steps: 600
+  split: dev
+  windows_per_domain: 128
+  expected_jobs: 27
+inference:
+  seed_aggregation: mean_normalized_CRPS_within_cluster_and_V
+  delta: (mean_CRPS_256_minus_mean_CRPS_4096)_divided_by_mean_CRPS_4096
+  cluster_unit: dataset/domain
+  statistic: median_cluster_delta
+  also_report: mean_cluster_delta
+  bootstrap_replicates: 10000
+  bootstrap_seed: 918273
+  confidence: 0.95
+  pass_rule: upper_endpoint_of_cluster_bootstrap_CI_strictly_less_than_zero

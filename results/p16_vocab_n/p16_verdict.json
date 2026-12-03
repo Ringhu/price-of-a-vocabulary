@@ -1,0 +1,137 @@
+{
+  "signal": "P16",
+  "experiment": "p16_vocab_scaling_vs_training_data",
+  "judgment_layer": "per_dataset_independent_no_cross_dataset_aggregation",
+  "no_cross_dataset_aggregation": true,
+  "small_V": 64,
+  "large_V": 1024,
+  "bootstrap": {
+    "replicates": 10000,
+    "seed": 918279,
+    "confidence": 0.95
+  },
+  "per_dataset": {
+    "ETTh1": {
+      "status": "NOT_CONFIRMED",
+      "n_channels": 7,
+      "delta_n_full_median": 0.08392120519535515,
+      "delta_n_small_median": 0.07680186387698665,
+      "judgment_statistic": 0.0071193413183684995,
+      "ci95": [
+        -0.00880742927346767,
+        0.010676154416104172
+      ],
+      "passed": false,
+      "criterion": "bootstrap_ci95_lower_endpoint_of_judgment_statistic_strictly_greater_than_zero",
+      "interpretation": "directional test of \"small-vocab advantage shrinks with n\" on the same scratch family used by P12. non-parametric, non-mechanistic; does not reweight or reinterpret frozen P10''/P12 verdicts."
+    },
+    "ETTm1": {
+      "status": "NOT_CONFIRMED",
+      "n_channels": 7,
+      "delta_n_full_median": 0.10142296492637874,
+      "delta_n_small_median": 0.09998443176535943,
+      "judgment_statistic": 0.0014385331610193147,
+      "ci95": [
+        -0.005120181506234056,
+        0.004049976224279411
+      ],
+      "passed": false,
+      "criterion": "bootstrap_ci95_lower_endpoint_of_judgment_statistic_strictly_greater_than_zero",
+      "interpretation": "directional test of \"small-vocab advantage shrinks with n\" on the same scratch family used by P12. non-parametric, non-mechanistic; does not reweight or reinterpret frozen P10''/P12 verdicts."
+    },
+    "ETTh2": {
+      "status": "NOT_CONFIRMED",
+      "n_channels": 7,
+      "delta_n_full_median": 0.11318471599402663,
+      "delta_n_small_median": 0.13314913386918675,
+      "judgment_statistic": -0.019964417875160123,
+      "ci95": [
+        -0.025894594668092574,
+        -0.0121403187361291
+      ],
+      "passed": false,
+      "criterion": "bootstrap_ci95_lower_endpoint_of_judgment_statistic_strictly_greater_than_zero",
+      "interpretation": "directional test of \"small-vocab advantage shrinks with n\" on the same scratch family used by P12. non-parametric, non-mechanistic; does not reweight or reinterpret frozen P10''/P12 verdicts."
+    },
+    "ETTm2": {
+      "status": "NOT_CONFIRMED",
+      "n_channels": 7,
+      "delta_n_full_median": 0.12134753954464218,
+      "delta_n_small_median": 0.1309376703852201,
+      "judgment_statistic": -0.009590130840577929,
+      "ci95": [
+        -0.01729935776360675,
+        0.027953465726179738
+      ],
+      "passed": false,
+      "criterion": "bootstrap_ci95_lower_endpoint_of_judgment_statistic_strictly_greater_than_zero",
+      "interpretation": "directional test of \"small-vocab advantage shrinks with n\" on the same scratch family used by P12. non-parametric, non-mechanistic; does not reweight or reinterpret frozen P10''/P12 verdicts."
+    },
+    "exchange_rate": {
+      "status": "NOT_CONFIRMED",
+      "n_channels": 8,
+      "delta_n_full_median": 0.7341811920666164,
+      "delta_n_small_median": 0.7363639992079375,
+      "judgment_statistic": -0.0021828071413211303,
+      "ci95": [
+        -0.043110726299168456,
+        0.015701308303469164
+      ],
+      "passed": false,
+      "criterion": "bootstrap_ci95_lower_endpoint_of_judgment_statistic_strictly_greater_than_zero",
+      "interpretation": "directional test of \"small-vocab advantage shrinks with n\" on the same scratch family used by P12. non-parametric, non-mechanistic; does not reweight or reinterpret frozen P10''/P12 verdicts."
+    },
+    "electricity": {
+      "status": "NOT_CONFIRMED",
+      "n_channels": 32,
+      "delta_n_full_median": 0.18773073100535237,
+      "delta_n_small_median": 0.19622585420291178,
+      "judgment_statistic": -0.008495123197559407,
+      "ci95": [
+        -0.012958131062445394,
+        0.002873697808344261
+      ],
+      "passed": false,
+      "criterion": "bootstrap_ci95_lower_endpoint_of_judgment_statistic_strictly_greater_than_zero",
+      "interpretation": "directional test of \"small-vocab advantage shrinks with n\" on the same scratch family used by P12. non-parametric, non-mechanistic; does not reweight or reinterpret frozen P10''/P12 verdicts."
+    },
+    "weather": {
+      "status": "NOT_CONFIRMED",
+      "n_channels": 21,
+      "delta_n_full_median": 0.10322215866332356,
+      "delta_n_small_median": 0.10165338968013173,
+      "judgment_statistic": 0.0015687689831918317,
+      "ci95": [
+        -0.02243204518152503,
+        0.046481283337923694
+      ],
+      "passed": false,
+      "criterion": "bootstrap_ci95_lower_endpoint_of_judgment_statistic_strictly_greater_than_zero",
+      "interpretation": "directional test of \"small-vocab advantage shrinks with n\" on the same scratch family used by P12. non-parametric, non-mechanistic; does not reweight or reinterpret frozen P10''/P12 verdicts."
+    },
+    "traffic": {
+      "status": "NOT_CONFIRMED",
+      "n_channels": 32,
+      "delta_n_full_median": 0.034890813874871696,
+      "delta_n_small_median": 0.029530875573825374,
+      "judgment_statistic": 0.005359938301046321,
+      "ci95": [
+        -0.0010105933595861566,
+        0.0075392087330298715
+      ],
+      "passed": false,
+      "criterion": "bootstrap_ci95_lower_endpoint_of_judgment_statistic_strictly_greater_than_zero",
+      "interpretation": "directional test of \"small-vocab advantage shrinks with n\" on the same scratch family used by P12. non-parametric, non-mechanistic; does not reweight or reinterpret frozen P10''/P12 verdicts."
+    }
+  },
+  "frozen_verdicts_untouched": [
+    "P8",
+    "P8_ext",
+    "P10",
+    "P12",
+    "P13"
+  ],
+  "created_at_utc": "2026-07-22T04:38:37.909289+00:00",
+  "source_git_hash": "ebda877a2258a64397cb3ac01824b791d89262a6",
+  "protocol_sha256": "75dd314c7ea1c0f4024af9e2b4596e34e507b61b0ca584df522aa4d20cc51fcd"
+}

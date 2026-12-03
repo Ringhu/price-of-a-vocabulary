@@ -1,0 +1,128 @@
+schema_version: 1
+run_id: e8_chronos_v1
+experiment: e8_chronos_vocabulary_surgery
+signal: P10
+status: preregistered_frozen_before_any_e8_result
+
+checkpoint:
+  name: amazon/chronos-t5-tiny
+  local_files_only: true
+  chronos_version: 2.2.2
+  original_V: 4096
+  n_special_tokens: 2
+  theory_B_formula: V_minus_n_special_tokens_minus_one
+  tied_input_output_embeddings: true
+
+vocabulary:
+  V: [4096, 1024, 512, 256]
+  first_round_grid: tied_input_output
+  surgery: linear_interpolation_of_ordered_value_token_rows
+  preserved_rows_during_surgery: [pad, eos, unused_pre_value_row]
+
+arms:
+  scratch:
+    description: tiny model trained from random initialization for each tokenizer
+    V: [4096, 1024, 512, 256]
+    finetune: true
+  original_checkpoint:
+    description: untouched original checkpoint
+    V: [4096]
+    finetune: false
+  surgery_finetune:
+    description: pretrained value embeddings interpolated then finetuned
+    V: [4096, 1024, 512, 256]
+    finetune: true
+  reset_finetune:
+    description: pretrained body with embedding and tied LM head randomly reset then finetuned
+    V: [4096, 1024, 512, 256]
+    finetune: true
+
+data:
+  authoritative_root: /PATH/TO/DATA
+  datasets:
+    - name: ETTh1
+      file: ETTh1.csv
+      domain_columns: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+  split:
+    train: 0.6
+    dev: 0.2
+    test: 0.2
+    chronology_preserved: true
+  train_fraction: 0.10
+  fraction_definition: fraction_of_available_train_sliding_windows
+  n_definition: number_of_selected_context_target_sliding_windows_summed_over_domains
+  context_length: 128
+  prediction_length_primary: 1
+  raw_points_token_count_and_thinned_n_eff_reported_together: true
+
+theory_selection:
+  eligible_V: [4096, 1024, 512, 256]
+  context_order_k: 1
+  cross_fit_K: 5
+  C_calibrated: 0.279377174530458
+  R_out_scaled: 15.0
+  distortion_formula: R_out_scaled_divided_by_B
+  risk_formula: D_out_plus_C_calibrated_times_R_out_times_cross_fit_Psi
+  selection: minimum_risk_ties_choose_smaller_V
+  forbidden_input: dev_CRPS
+
+cluster_inference:
+  hierarchy: dataset/domain
+  cluster_id: dataset_name_slash_target_column
+  bootstrap_unit: domain_nested_in_dataset
+  replicates: 10000
+  seed: 918273
+  confidence: 0.95
+
+primary_endpoint:
+  arm: surgery_finetune
+  fraction: 0.10
+  horizon: 1
+  baseline_V: 4096
+  delta: (CRPS_B_theory_minus_CRPS_4096)_divided_by_CRPS_4096
+  statistic: median_delta
+  also_report: mean_delta
+  pass_rule: upper_endpoint_of_cluster_bootstrap_CI_strictly_less_than_zero
+  interpretation: directional transfer, not a direct theorem test
+  gate: false
+
+training:
+  optimizer: AdamW
+  learning_rate: 5.0e-4
+  weight_decay: 0.01
+  batch_size: 32
+  stage1_steps: 200
+  stage2_steps: 600
+  stage3_steps: 1200
+  gradient_clip_norm: 1.0
+  stage1_seed: 5301
+  stage2_seeds: [5301, 5302, 5303]
+  stage3_seeds: [5301, 5302, 5303, 5304, 5305]
+
+evaluation:
+  stage1_dev_windows_per_domain: 48
+  stage2_dev_windows_per_domain: 128
+  stage3_test_windows_per_domain: all
+  forecast_samples: 20
+  CRPS_normalization: divide_by_train_domain_mean_absolute_deviation
+
+successive_halving:
+  stage1: all_arm_V_configurations_one_seed_on_dev
+  stage2: top_2_V_per_arm_three_seeds_on_dev
+  stage3: frozen_winners_five_seeds_on_full_test
+  rank_metric: median_normalized_CRPS_across_preregistered_domains
+  tie_break: smaller_V_then_numeric_V
+  original_checkpoint_singleton_is_retained: true
+  promotions_cannot_use_test_data: true
+
+downgrade_rule:
+  trigger_date: '2026-07-24'
+  if_four_arms_incomplete: main_text_keeps_scratch_original_and_surgery_V512
+  remainder: supplement
+  must_record_in_manifest: true
+
+execution:
+  authoritative_host: gpu-server
+  authoritative_python_env: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  output_root: /PATH/TO/WORKSPACE/e8_chronos_v1
+  checkpoints_and_data_stay_on_compute_host: true

@@ -1,0 +1,89 @@
+{
+  "decoder_only": {
+    "n_datasets": 8,
+    "datasets": [
+      "ETTh1",
+      "ETTh2",
+      "ETTm1",
+      "ETTm2",
+      "electricity",
+      "exchange_rate",
+      "traffic",
+      "weather"
+    ],
+    "output_only_sig_unadj_n": 2,
+    "output_only_sig_unadj_datasets": [
+      "ETTh1",
+      "traffic"
+    ],
+    "output_only_sig_bh_n": 1,
+    "output_only_sig_bh_datasets": [
+      "traffic"
+    ],
+    "contrast3_ci_excludes_0_positive_n": 2,
+    "contrast3_ci_excludes_0_positive_datasets": [
+      "ETTh1",
+      "traffic"
+    ],
+    "contrast3_ci_excludes_0_negative_n": 1,
+    "contrast3_ci_excludes_0_negative_datasets": [
+      "exchange_rate"
+    ],
+    "contrast3_ci_includes_0_n": 5,
+    "contrast3_ci_includes_0_datasets": [
+      "ETTh2",
+      "ETTm1",
+      "ETTm2",
+      "electricity",
+      "weather"
+    ]
+  },
+  "encoder_decoder": {
+    "n_datasets": 8,
+    "datasets": [
+      "ETTh1",
+      "ETTh2",
+      "ETTm1",
+      "ETTm2",
+      "electricity",
+      "exchange_rate",
+      "traffic",
+      "weather"
+    ],
+    "output_only_sig_unadj_n": 6,
+    "output_only_sig_unadj_datasets": [
+      "ETTh1",
+      "ETTh2",
+      "ETTm1",
+      "ETTm2",
+      "electricity",
+      "traffic"
+    ],
+    "output_only_sig_bh_n": 6,
+    "output_only_sig_bh_datasets": [
+      "ETTh1",
+      "ETTh2",
+      "ETTm1",
+      "ETTm2",
+      "electricity",
+      "traffic"
+    ],
+    "contrast3_ci_excludes_0_positive_n": 4,
+    "contrast3_ci_excludes_0_positive_datasets": [
+      "ETTh2",
+      "ETTm1",
+      "ETTm2",
+      "weather"
+    ],
+    "contrast3_ci_excludes_0_negative_n": 1,
+    "contrast3_ci_excludes_0_negative_datasets": [
+      "exchange_rate"
+    ],
+    "contrast3_ci_includes_0_n": 3,
+    "contrast3_ci_includes_0_datasets": [
+      "ETTh1",
+      "electricity",
+      "traffic"
+    ]
+  }
+}

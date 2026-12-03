@@ -1,0 +1,24 @@
+{
+  "job_id": "stage2__reset_finetune__V512__seed5303",
+  "stage": 2,
+  "arm": "reset_finetune",
+  "V": 512,
+  "seed": 5303,
+  "promotion_role": "mechanical_stage1_top2",
+  "status": "COMPLETE",
+  "completed_at_utc": "2026-07-14T19:51:58.502068+00:00",
+  "n_sliding_windows": 7224,
+  "domain_window_counts": {
+    "ETTh1/HUFL": 1032,
+    "ETTh1/HULL": 1032,
+    "ETTh1/MUFL": 1032,
+    "ETTh1/MULL": 1032,
+    "ETTh1/LUFL": 1032,
+    "ETTh1/LULL": 1032,
+    "ETTh1/OT": 1032
+  },
+  "device": "cuda",
+  "source_git_hash": "517d814d2a7ef178dc13690cb8d071343ce965c6",
+  "config_sha256": "a7d2e17aeb4237b4621bf43e3a9a870a3298caa7a76da60f9846e6d2dd51a5eb",
+  "stage2_amendment_sha256": "ed4ec56802d9c942ab058f36f9cbfaae3b670650eb0715218e4dad733c3f81b3"
+}

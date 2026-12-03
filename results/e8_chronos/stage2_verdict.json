@@ -1,0 +1,24 @@
+{
+  "signal": "P10",
+  "status": "NOT_CONFIRMED",
+  "judgment_eligible": true,
+  "post_stage1_amendment_disclosed": true,
+  "theory_V": 256,
+  "baseline_V": 4096,
+  "n_clusters": 7,
+  "seeds": [
+    5301,
+    5302,
+    5303
+  ],
+  "median_delta": 0.011033556246872514,
+  "mean_delta": 0.009227212422136869,
+  "ci95_median_delta": [
+    -0.08519256045225218,
+    0.07182904437581289
+  ],
+  "criterion": "upper_endpoint_of_cluster_bootstrap_CI_strictly_less_than_zero",
+  "passed": false,
+  "interpretation": "directional transfer, not a direct theorem test",
+  "created_at_utc": "2026-07-14T19:52:59.424474+00:00"
+}

@@ -1,0 +1,113 @@
+schema_version: 1
+run_id: b5_dual_grid_20260717
+status: frozen
+date: '2026-07-17'
+classification: descriptive_only
+
+execution:
+  host: gpu-server
+  python: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  output_root: /PATH/TO/WORKSPACE/b_experiments/b5
+  workers: 8
+  seeds: 30
+  seed_values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+
+processes:
+  - {name: P-lt, kind: ar1, phi: 0.6, sigma: 1.0, context_order: 1, lambda_tot: 0.6, role: light_tail}
+  - {name: P-cc, kind: ar1, phi: 0.98, sigma: 1.0, context_order: 2, lambda_tot: 0.98, role: concentrated_occupancy}
+  - {name: P-ht, kind: heavytail_ar1, phi: 0.6, df: 3.0, scale: 1.0, context_order: 1, lambda_tot: 0.6, role: heavy_tail}
+  - {name: P-fd, kind: gaussian_ar, phi: [0.4, 0.2], sigma: 1.0, context_order: 2, lambda_tot: 0.6, role: full_dimensional_control}
+
+grid:
+  B_in: [4, 8, 16, 32, 64, 128]
+  B_out: [4, 8, 16, 32, 64, 128, 256, 512]
+  n: [8000, 32000, 128000]
+  cells_per_process_n_seed: 48
+
+range_calibration:
+  method: independent_stationary_sample_absolute_quantile
+  absolute_quantile: 0.999
+  n_pairs: 1048576
+  geometry_seed: 20260717
+  one_fixed_raw_range_per_process: true
+  shared_across_input_output_grid_n_and_seed: true
+  gaussian_pairs: exact_stationary_joint_yule_walker_cholesky
+  heavytail_reference_burn: 4096
+
+data_generation:
+  regime: iid_stationary_context_target_pairs
+  gaussian: exact_stationary_joint_yule_walker_cholesky
+  heavytail_burn: 512
+  heavytail_independent_parallel_trajectories: true
+  same_seed_training_pairs_shared_across_all_48_cells: true
+  nested_n_uses_prefixes_of_same_max_n_pool: true
+  evaluation:
+    analytic_w1_histories: 256
+    iid_crps_pairs: 4096
+    frozen_per_process_seed_across_n_and_grid: true
+
+estimator:
+  kind: experiment_local_sparse_total_pseudocount_one
+  formula: (N_zj + 1/B_out) / (N_z + 1)
+  unvisited_context_distribution: uniform
+  existing_CountEstimator_forbidden: true
+
+metrics:
+  primary: est_W1
+  secondary: raw_CRPS
+  w1: {pad: 8.0, n_grid: 4000}
+  crps: {algorithm: ordered_support_O_NB, equivalence_tolerance: 1.0e-8}
+  probability_sum_max_abs_error: 1.0e-8
+
+population_bound:
+  formula: D_hat_out + 2*lambda_tot*D_hat_in + 4*R_out*Psi_exact_binomial_plugin
+  occupancy_pairs: 1048576
+  occupancy_role: population_mechanism_not_implementable_selector
+
+precision_audit:
+  must_precede_full_run: true
+  high_precision_w1: {pad: 12.0, n_grid: 8000}
+  seeds_per_cell: [0, 1]
+  cells:
+    - {process: P-lt, n: 8000, B_in: 4, B_out: 4, location: boundary}
+    - {process: P-lt, n: 32000, B_in: 32, B_out: 128, location: interior}
+    - {process: P-cc, n: 128000, B_in: 128, B_out: 512, location: boundary}
+    - {process: P-cc, n: 32000, B_in: 32, B_out: 64, location: interior}
+    - {process: P-ht, n: 8000, B_in: 4, B_out: 512, location: boundary}
+    - {process: P-ht, n: 32000, B_in: 32, B_out: 128, location: interior}
+    - {process: P-fd, n: 128000, B_in: 128, B_out: 512, location: boundary}
+    - {process: P-fd, n: 32000, B_in: 32, B_out: 64, location: interior}
+  interpretation_floor_relative: 0.008
+  numerically_not_evaluable_threshold: 0.01
+
+heavytail_stationarity_audit:
+  must_precede_full_run: true
+  n_endpoints: 1048576
+  production_burn: 512
+  reference_burn: 4096
+  quantile_probabilities: [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.20, 0.21, 0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.30, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.40, 0.41, 0.42, 0.43, 0.44, 0.45, 0.46, 0.47, 0.48, 0.49, 0.50, 0.51, 0.52, 0.53, 0.54, 0.55, 0.56, 0.57, 0.58, 0.59, 0.60, 0.61, 0.62, 0.63, 0.64, 0.65, 0.66, 0.67, 0.68, 0.69, 0.70, 0.71, 0.72, 0.73, 0.74, 0.75, 0.76, 0.77, 0.78, 0.79, 0.80, 0.81, 0.82, 0.83, 0.84, 0.85, 0.86, 0.87, 0.88, 0.89, 0.90, 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99]
+  gate: audit_only_no_threshold
+
+inference:
+  numerical_tie_relative_tolerance: 1.0e-12
+  near_minimum_factor: 1.01
+  paired_bootstrap_replicates: 10000
+  paired_bootstrap_seed: 20260717
+  confidence: 0.95
+  free_vs_tied_improvement: (R_tied-R_free)/R_tied
+  tied_diagonal_max_B: 128
+  followup_trigger_n: 32000
+  followup_trigger_metric: est_W1
+  followup_trigger_min_reverse_processes: 2
+
+smoke:
+  processes: [P-cc, P-fd]
+  seeds: [0, 1]
+  n: 128000
+  B_in: 128
+  B_out: 512
+
+expected_rows:
+  b5_risk.csv: 17280
+  b5_bound.csv: 576
+

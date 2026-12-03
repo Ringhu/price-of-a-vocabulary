@@ -1,0 +1,8 @@
+status: CALIBRATED_C_FROZEN_BEFORE_REAL_EVALUATION
+selected_c: 0.1
+selection_rule: minimum_median_relative_CRPS_regret_ties_choose_smaller_c
+median_relative_CRPS_regret: 0.0
+n_synthetic_scenarios: 45
+config_sha256: a04fa3aef7e443c9e65841c8e6c507917030c5de5aba01eb6856cbeba02d5bca
+source_git_hash: a4545bae0b17a130f05d517134ee46b423b7f912
+created_at_utc: '2026-07-14T21:06:39.022618+00:00'

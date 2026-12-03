@@ -1,0 +1,246 @@
+{
+  "config_path": "tsrd_lab/configs/e1a_tightness.yaml",
+  "config_sha256": "2b6d01d6f3cb7bc1d1a60a700db57680611a57c3a989103fd69457f7a7455576",
+  "constants_path": "tsrd_lab/configs/phase0_constants.yaml",
+  "constants_sha256": "6a60842ca947c05b613bb7e7a74eea0cfa06b43ee32237db104248eeebf92879",
+  "environment": {
+    "executable": "/PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python",
+    "host": "gpu-server",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "pid": 3001805,
+    "platform": "Linux-3.10.0-1160.119.1.el7.x86_64-x86_64-with-glibc2.29",
+    "python": "3.11.12 | packaged by conda-forge | (main, Apr 10 2025, 22:23:25) [GCC 13.3.0]",
+    "scipy": "1.15.3"
+  },
+  "execution_mode": "authoritative",
+  "experiment": "e1a_tightness",
+  "finished_at_utc": "2026-07-14T14:33:54.297800+00:00",
+  "judgment_eligible": true,
+  "locked_constants": {
+    "C_proved": 4.0,
+    "epsilon_num": 0.001,
+    "rho_interval": {
+      "lower": 0.075,
+      "upper": 4.0
+    }
+  },
+  "prerequisite": {
+    "path": "/PATH/TO/WORKSPACE/tsrd/results/e2_oracle/verdict.json",
+    "sha256": "2a9993b6333ca3fdb9d37226cfaf4cbdd9e8ea0de8a720f539f866c100585dcf",
+    "verdict": {
+      "actual_target_seconds": 846.4109270720073,
+      "ar1_weighted_tv": 8.71406932594443e-11,
+      "ar2_B_in_cap": 64,
+      "ar2_qmc_weighted_tv": 0.006735043290867009,
+      "ar2_rectangle_weighted_tv": 4.420991564574354e-06,
+      "ar2_refinement_w1_over_R": 0.00033449471878815184,
+      "automatic_downgrade_triggered": false,
+      "cap_decision_seconds": 846.4109270720073,
+      "checks": {
+        "ar1_gauss_legendre": true,
+        "ar2_cdf_and_rows": true,
+        "ar2_finite_sum": true,
+        "ar2_qmc": true,
+        "ar2_rectangle_tv": true,
+        "ar2_refinement": true
+      },
+      "classification": "PASS",
+      "completed": true,
+      "epsilon_num": 0.001,
+      "epsilon_num_subbudgets": {
+        "cdf_w1_and_row_normalization_Q": 0.0004,
+        "finite_sum_and_floating_Q": 0.0001,
+        "oracle_refinement_Q": 0.0005
+      },
+      "estimated_target_seconds": 516.9838256574019,
+      "experiment": "E-2''",
+      "observed_numerical_Q": {
+        "cdf_w1_and_row_normalization_Q": 3.0798505263006266e-06,
+        "finite_sum_and_floating_Q": 5.133304892268598e-10,
+        "oracle_refinement_Q": 0.00033449471878815184
+      },
+      "passed": true,
+      "target_B_in": 64,
+      "target_B_out": 512,
+      "wallclock_limit_seconds": 3600
+    }
+  },
+  "registered_config": {
+    "constants": "tsrd_lab/configs/phase0_constants.yaml",
+    "constructions": [
+      "fixed_quarter",
+      "assouad"
+    ],
+    "context_distributions": [
+      "uniform",
+      "zipf_s1"
+    ],
+    "criteria": {
+      "assouad_delta_constant": 0.25,
+      "family_alpha": 0.05,
+      "family_size": 900,
+      "rho_lower": 0.075,
+      "rho_upper": 4.0,
+      "simulation_vs_exact": "analytic_mc_tolerance"
+    },
+    "engine": "multinomial_sufficient_iid_pairs",
+    "experiment": "e1a_tightness",
+    "fail_fast": true,
+    "grid_from_constants": true,
+    "output_dir": "results/e1a_tightness",
+    "prerequisite": "results/e2_oracle/verdict.json",
+    "run_id": "e1a_tightness_v1",
+    "schema_version": 1,
+    "seeds": {
+      "count": 30,
+      "start": 0
+    },
+    "status": "preregistered",
+    "support": [
+      -1.0,
+      1.0
+    ]
+  },
+  "resolved_config": {
+    "constants": "tsrd_lab/configs/phase0_constants.yaml",
+    "constructions": [
+      "fixed_quarter",
+      "assouad"
+    ],
+    "context_distributions": [
+      "uniform",
+      "zipf_s1"
+    ],
+    "criteria": {
+      "assouad_delta_constant": 0.25,
+      "family_alpha": 0.05,
+      "family_size": 900,
+      "rho_lower": 0.075,
+      "rho_upper": 4.0,
+      "simulation_vs_exact": "analytic_mc_tolerance"
+    },
+    "engine": "multinomial_sufficient_iid_pairs",
+    "experiment": "e1a_tightness",
+    "fail_fast": true,
+    "grid_from_constants": true,
+    "output_dir": "results/e1a_tightness",
+    "prerequisite": "results/e2_oracle/verdict.json",
+    "run_id": "e1a_tightness_v1",
+    "schema_version": 1,
+    "seeds": {
+      "count": 30,
+      "start": 0
+    },
+    "status": "preregistered",
+    "support": [
+      -1.0,
+      1.0
+    ]
+  },
+  "resolved_grid": {
+    "M": [
+      16,
+      32,
+      64,
+      128,
+      256,
+      512,
+      1024,
+      2048,
+      4096
+    ],
+    "constructions": [
+      "fixed_quarter",
+      "assouad"
+    ],
+    "context_distributions": [
+      "uniform",
+      "zipf_s1"
+    ],
+    "n": [
+      1024,
+      1536,
+      2048,
+      3072,
+      4096,
+      6144,
+      8192,
+      12288,
+      16384,
+      24576,
+      32768,
+      49152,
+      65536,
+      98304,
+      131072,
+      196608,
+      262144,
+      393216,
+      524288,
+      786432,
+      1048576,
+      1572864,
+      2097152,
+      3145728,
+      4194304
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ]
+  },
+  "resumed_from_partial": false,
+  "run_id": "e1a_tightness_v1",
+  "schema_version": 1,
+  "source_file_sha256": {
+    "tsrd_lab/experiments/run_layer1.py": "10e36ccb5595e00967c817fde7cc274efe102eaa5720258c67914fb1aa33ee23",
+    "tsrd_lab/experiments/run_count_experiments.py": "e2cc4b5fcbaab5b02e1764a7e2c391cb47aaffcce9b95ba686b5cf19fe8397b0",
+    "tsrd_lab/tsrd/metrics.py": "9fd363daaf97a7a382fc206c09620fdda37a763618bf0fd913a89a48c73bad0a",
+    "tsrd_lab/tsrd/processes.py": "700fa54b5456930b2598b8af74154cbc286e617f69756866f7c830f4ed130b9f",
+    "tsrd_lab/tsrd/theory.py": "1a5d3cc8921fb19d610b5f2524bdc00b46c0bc2fefa6966c0e9f1c9e773a5d52"
+  },
+  "source_git_hash": "74b07df59f6ef960490989880ce4a70155c35b92",
+  "started_at_utc": "2026-07-14T13:32:27.838337+00:00",
+  "status": "COMPLETED",
+  "verdict": {
+    "classification": "PASS",
+    "completed": true,
+    "experiment": "E-1a/P11''",
+    "max_abs_simulation_error": 0.08437817586771412,
+    "min_tolerance_margin": 0.173193145767551,
+    "passed": true,
+    "points": 900,
+    "raw_runs": 27000,
+    "rho_exact_max": 0.7978829106275526,
+    "rho_exact_min": 0.4698688544040805
+  }
+}

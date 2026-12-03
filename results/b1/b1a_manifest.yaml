@@ -1,0 +1,154 @@
+schema_version: 1
+run_id: b1a_occupancy_20260717
+status: COMPLETE
+mode: full
+created_at_utc: '2026-07-16T17:35:40.684395+00:00'
+config_path: /PATH/TO/WORKSPACE/tsrd/tsrd_lab/configs/b1a_occupancy.yaml
+config_sha256: 93d126f41585709468df61ef440bc2b39771217f9b999aba33202b8c6fb1ea26
+source_sha256: e614a3101a563de5a64c5d327e5cb6e90e499613781ad73c80faf9bbac446809
+rows: 2793
+timing_seconds_curve:
+  p50: 10.900681160506792
+  p95: 15.76083958952222
+environment:
+  host: gpu-server
+  platform: Linux-3.10.0-1160.119.1.el7.x86_64-x86_64-with-glibc2.29
+  python: 3.11.12 | packaged by conda-forge | (main, Apr 10 2025, 22:23:25) [GCC 13.3.0]
+  executable: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  numpy: 2.3.5
+  pandas: 2.2.3
+  scipy: 1.15.3
+registered_config:
+  schema_version: 1
+  run_id: b1a_occupancy_20260717
+  status: frozen
+  date: '2026-07-17'
+  prediction: descriptive_occupancy_geometry
+  execution:
+    host: gpu-server
+    python: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+    output_root: /PATH/TO/WORKSPACE/b_experiments/b1
+    workers: 8
+    seeds: 30
+    seed_values:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 25
+    - 26
+    - 27
+    - 28
+    - 29
+  grids:
+    B_common:
+    - 8
+    - 12
+    - 16
+    - 24
+    - 32
+    - 48
+    - 64
+    - 96
+    - 128
+    B_analytic:
+    - 8
+    - 12
+    - 16
+    - 24
+    - 32
+    - 48
+    - 64
+    - 96
+    - 128
+    - 192
+    - 256
+    - 384
+    - 512
+    n_pairs: 1048576
+    half_pairs: 524288
+    phase_quadrature_points: 4194304
+    psi_target_n:
+    - 1024
+    - 4096
+    - 8000
+    - 16384
+    - 32000
+    - 65536
+    - 128000
+    - 262144
+    - 1048576
+    - 4194304
+    - 16777216
+  range:
+    primary: fixed_raw_stationary_abs_quantile
+    fixed_abs_quantile: 0.999
+    sensitivity: tail_probability_1_over_B
+    token_count_definition: total_tokens_including_two_clipped_edge_bins
+  arms:
+    analytic_white_noise:
+      k:
+      - 2
+      - 3
+      - 5
+      stationary_std: 1.0
+      monte_carlo_audit_seeds:
+      - 0
+      - 1
+    sine_manifold:
+      k:
+      - 2
+      - 3
+      - 5
+      omega: 1.4142135623730951
+      sampling: iid_phase_per_stationary_pair
+    near_manifold_ar1:
+      k: 2
+      phi:
+      - 0.98
+      - 0.995
+  diagnostics:
+    plugin_bias: downward_from_unseen_cells_and_sqrt_concavity
+    singleton_fraction_threshold: 0.1
+    half_sample_local_slope_drift_threshold: 0.1
+    underresolved_rule: singleton_fraction_gt_threshold_or_local_slope_drift_gt_threshold
+    points_are_labeled_not_deleted: true
+  fit:
+    formula: OLS_log_Khalf_on_log_B_over_resolved_points
+    per_seed: true
+    report:
+    - median
+    - mean
+    - percentile_2.5
+    - percentile_97.5
+    local_slopes_all_disclosed: true
+    distortion_exponent_formula: OLS_log_D_on_log_B_s_equals_negative_slope
+    local_slope_attachment: interval_from_previous_B_attached_to_current_B
+  metrics:
+  - K_half
+  - distortion_l1_raw
+  - singleton_fraction
+  - local_slope
+  - half_sample_local_slope
+  - occupancy_underresolved

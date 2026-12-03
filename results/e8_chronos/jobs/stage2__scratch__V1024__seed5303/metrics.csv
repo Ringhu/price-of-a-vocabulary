@@ -1,0 +1,8 @@
+job_id,stage,arm,V,B,seed,cluster_id,dataset,domain,split,horizon,n_eval_windows,normalized_CRPS
+stage2__scratch__V1024__seed5303,2,scratch,1024,1021,5303,ETTh1/HUFL,ETTh1,HUFL,dev,1,128,0.7510721160023057
+stage2__scratch__V1024__seed5303,2,scratch,1024,1021,5303,ETTh1/HULL,ETTh1,HULL,dev,1,128,0.4523453129617715
+stage2__scratch__V1024__seed5303,2,scratch,1024,1021,5303,ETTh1/MUFL,ETTh1,MUFL,dev,1,128,0.8604428018679188
+stage2__scratch__V1024__seed5303,2,scratch,1024,1021,5303,ETTh1/MULL,ETTh1,MULL,dev,1,128,0.526835579624572
+stage2__scratch__V1024__seed5303,2,scratch,1024,1021,5303,ETTh1/LUFL,ETTh1,LUFL,dev,1,128,0.42482810129052373
+stage2__scratch__V1024__seed5303,2,scratch,1024,1021,5303,ETTh1/LULL,ETTh1,LULL,dev,1,128,0.45272343155313977
+stage2__scratch__V1024__seed5303,2,scratch,1024,1021,5303,ETTh1/OT,ETTh1,OT,dev,1,128,0.19649573131109657

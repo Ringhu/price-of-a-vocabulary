@@ -1,0 +1,31 @@
+{
+  "signal": "P10",
+  "status": "COMPLETED_DESCRIPTIVE",
+  "judgment_eligible": false,
+  "cannot_reverse_stage2_verdict": true,
+  "split": "test",
+  "horizon": 1,
+  "n_clusters": 7,
+  "n_jobs": 20,
+  "seeds": [
+    5301,
+    5302,
+    5303,
+    5304,
+    5305
+  ],
+  "winners": {
+    "scratch": 1024,
+    "original_checkpoint": 4096,
+    "surgery_finetune": 1024,
+    "reset_finetune": 256
+  },
+  "surgery_vs_original_median_delta": 0.08829916994756462,
+  "surgery_vs_original_mean_delta": 0.08865468468594329,
+  "surgery_vs_original_ci95_median_delta": [
+    0.04145371731683887,
+    0.13437646627098304
+  ],
+  "interpretation": "descriptive supplement; Stage-2 P10 remains frozen",
+  "created_at_utc": "2026-07-14T20:56:48.727785+00:00"
+}

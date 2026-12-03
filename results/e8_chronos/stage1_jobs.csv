@@ -1,0 +1,14 @@
+job_id,stage,arm,V,seed
+stage1__scratch__V4096__seed5301,1,scratch,4096,5301
+stage1__scratch__V1024__seed5301,1,scratch,1024,5301
+stage1__scratch__V512__seed5301,1,scratch,512,5301
+stage1__scratch__V256__seed5301,1,scratch,256,5301
+stage1__original_checkpoint__V4096__seed5301,1,original_checkpoint,4096,5301
+stage1__surgery_finetune__V4096__seed5301,1,surgery_finetune,4096,5301
+stage1__surgery_finetune__V1024__seed5301,1,surgery_finetune,1024,5301
+stage1__surgery_finetune__V512__seed5301,1,surgery_finetune,512,5301
+stage1__surgery_finetune__V256__seed5301,1,surgery_finetune,256,5301
+stage1__reset_finetune__V4096__seed5301,1,reset_finetune,4096,5301
+stage1__reset_finetune__V1024__seed5301,1,reset_finetune,1024,5301
+stage1__reset_finetune__V512__seed5301,1,reset_finetune,512,5301
+stage1__reset_finetune__V256__seed5301,1,reset_finetune,256,5301

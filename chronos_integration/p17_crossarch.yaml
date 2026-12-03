@@ -1,0 +1,189 @@
+schema_version: 1
+run_id: p17_crossarch_v1
+experiment: e5_cross_architecture_input_tolerance_probe
+signal: P17_cross_arch_input_resolution_tolerance_curve
+status: descriptive_no_pass_fail_line
+description: >-
+  descriptive, no pass/fail line: reports relative worsening curves only.
+  Sibling of p14_input_tolerance (Chronos-T5 family) -- this
+  file probes the non-tokenized Chronos-Bolt-Small and Chronos-2
+  checkpoints with the same input-coarsening operator.
+
+base:
+  e8_config_file: e8_preregistered.yaml
+  e8_config_sha256: 97e542fee1d0cb86fb182813ebb4a83db16acf61290f49f9f67f9b04e30f5ffd
+  e8_runner_file: run_e8_chronos.py
+  e8_runner_sha256: 1a18b64181aa218dc0cc245a8cf5902083e55e2dbcb1c5eb5b235938732773b3
+  e12_runner_file: run_e12_readout.py
+  e12_runner_sha256: fecd90cfedf0010a0dcecfa8a05bcad20aedb60d8ab68f16c1d557717a975d9c
+  reused_functions_from_e8: [read_yaml, sha256, git_hash, utc_now, split_indices]
+  reused_functions_from_e12: [bin_boundaries, bin_centers, bin_index, quantize_dequantize, clip_fraction]
+  base_files_must_not_be_modified: true
+  split_indices_reproduction_test: >-
+    execution-copy runner reimplements split_indices(length, cfg) inline with
+    the same math (train_end = floor(length * split.train)); a unit test asserts
+    per-value equality with e8.split_indices for length in {17420, 17544, 26304,
+    52696, 69680, 7588} and split={train:0.6, dev:0.2, test:0.2}.
+
+interface:
+  models:
+    - id: chronos_bolt_small
+      hf_name: amazon/chronos-bolt-small
+      family: bolt
+      role: descriptive_curve_only
+      inference_mode: single_channel_per_call
+      output: native_quantile_levels_from_model
+    - id: chronos_2
+      hf_name: amazon/chronos-2
+      family: chronos2
+      role: descriptive_curve_only
+      inference_mode: single_channel_per_call_univariate
+      output: native_quantile_levels_from_model
+  backbone: frozen (pretrained checkpoint, no gradient update)
+  value_range_for_quantization: [-15.0, 15.0]
+  binning: uniform_bins_bucket_center_reconstruction
+  scale_definition: mean_absolute_value_of_original_context_fallback_1.0
+  input_quantization: quantize_dequantize_on_scaled_context_then_multiply_by_scale
+  native_arm_definition: unchanged_original_context_fed_through_model_pipeline
+  metric_family: pinball_loss_averaged_over_native_quantile_levels
+  pinball_definition: >-
+    for each quantile level q with prediction y_hat_q and target y:
+    max(q * (y - y_hat_q), (q - 1.0) * (y - y_hat_q)); the reported per-window
+    metric is the arithmetic mean over the model's native quantile levels.
+  metric_normalization: divide_by_train_split_channel_mean_absolute_deviation
+  clip_fraction_recording: per_channel_per_B_in
+  horizon: 1
+  no_stochastic_component: forecasts_are_deterministic_given_context_and_model
+
+data:
+  authoritative_root: /PATH/TO/DATA
+  datasets:
+    - name: ETTh1
+      file: ETTh1.csv
+      channel_rule: use_all_seven_target_columns
+      channel_columns: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      required: true
+    - name: ETTh2
+      file: ETTh2.csv
+      channel_rule: use_all_seven_target_columns
+      channel_columns: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      required: true
+    - name: ETTm1
+      file: ETTm1.csv
+      channel_rule: use_all_seven_target_columns
+      channel_columns: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      required: true
+    - name: ETTm2
+      file: ETTm2.csv
+      channel_rule: use_all_seven_target_columns
+      channel_columns: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      required: true
+    - name: exchange_rate
+      file: exchange_rate.csv
+      channel_rule: use_all_eight_currency_columns
+      channel_columns: [col_0, col_1, col_2, col_3, col_4, col_5, col_6, col_7]
+      required: true
+    - name: electricity
+      file: electricity.csv
+      channel_rule: rng_default_rng_seed_424242_choose_32_indices_without_replacement_then_sorted
+      channel_sampling_seed: 424242
+      n_channels: 32
+      channel_column_prefix: "col_"
+      channel_pool_size: 321
+      required: true
+    - name: weather
+      file: weather.csv
+      channel_rule: use_all_twenty_one_weather_columns
+      channel_pool_expected_count: 21
+      required: false
+      required_note: >-
+        weather.csv may still be downloading; runner polls every 20 minutes for
+        up to 3 hours, then falls back to skipping this dataset if still absent
+        and records the skip in the run manifest.
+    - name: traffic
+      file: traffic.csv
+      channel_rule: rng_default_rng_seed_424242_choose_32_indices_without_replacement_then_sorted
+      channel_sampling_seed: 424242
+      n_channels: 32
+      channel_column_prefix: ""
+      channel_pool_size: 862
+      required: false
+      required_note: >-
+        traffic.csv may still be downloading; runner polls every 20 minutes for
+        up to 3 hours, then falls back to skipping this dataset if still absent
+        and records the skip in the run manifest.
+  split:
+    train: 0.6
+    dev: 0.2
+    test: 0.2
+    chronology_preserved: true
+    split_function: reimplemented_inline_with_unit_test_against_run_e8_chronos_split_indices
+  context_length: 128
+  prediction_length: 1
+  test_windows_per_channel_cap: 2000
+  test_window_selection: if_available_greater_than_cap_take_deterministic_evenly_spaced_indices
+
+design:
+  B_in_grid: [8, 16, 32, 64, 128, 256, 512, 1024, native]
+  channels_are_treated_as_independent_domains: true
+  no_stochastic_seed_dimension: true
+  chronos_2_channel_mode: single_variate_per_channel_matching_other_models
+  chronos_2_scaling_note: >-
+    Chronos-2 pipeline applies its own internal scaling (use_arcsinh); the
+    input-coarsening operator is applied to the raw context values BEFORE the
+    pipeline call. The scale used for the operator itself is
+    mean_absolute_value_of_the_raw_context (fallback 1.0), matching P14 exactly.
+
+metric:
+  reduce_over_horizon: mean_over_horizon_1
+  reduce_over_quantile_levels: arithmetic_mean_over_model_native_levels
+  per_window_output: normalized_pinball_loss
+  per_channel_reduction: mean_over_test_windows
+  per_dataset_reduction: median_over_channels
+  curve_object_relative_to_native: (metric_at_B_in_minus_metric_at_native)_divided_by_metric_at_native
+  cross_model_aggregation_forbidden: true
+
+execution:
+  authoritative_host: gpu-server
+  python_env: /PATH/TO/WORKSPACE/anaconda3/envs/ts2/bin/python
+  isolated_env_reason: >-
+    ts environment is used by four other experiments and must not be mutated;
+    ts2 is a fresh clone of ts (chronos-forecasting 2.2.2 already ships
+    Chronos2Pipeline and ChronosBoltPipeline) reserved for P17.
+  output_root: /PATH/TO/WORKSPACE/p17_crossarch
+  code_dir: /PATH/TO/WORKSPACE/code_p17
+  local_artifact_root: results/p17_crossarch
+  tmux_session: p17-crossarch
+  visible_gpus: [0, 2]
+  gpu_visibility_note: >-
+    Formal run is only started when a GPU in [0, 2] has been observed with
+    memory-used <1GB for 10 consecutive minutes. Smoke tests may run on any
+    card whose free memory is >23GB right now, or on CPU with 2 windows.
+  eval_dtype: float32
+  eval_batch_size: 32
+  quantile_precision_probe_tolerance: 1.0e-6
+  no_git_in_execution_copy_note: >-
+    execution copy is rsync'd without .git; runners require the caller to inject
+    TSRD_SOURCE_GIT_HASH=<the local repo HEAD at rsync time> so the git_hash
+    helper returns a real commit.
+
+reporting:
+  per_row_csv: /PATH/TO/WORKSPACE/p17_crossarch/per_window_metric.csv
+  per_row_columns:
+    - model_id
+    - dataset
+    - channel
+    - B_in
+    - window_index
+    - endpoint
+    - normalized_pinball_loss
+    - clip_fraction_of_scaled_context
+  per_dataset_curve_csv: /PATH/TO/WORKSPACE/p17_crossarch/per_dataset_curve.csv
+  per_dataset_curve_columns:
+    - model_id
+    - dataset
+    - B_in
+    - median_normalized_pinball_across_channels
+    - relative_worsening_vs_native_median
+  run_manifest_json: /PATH/TO/WORKSPACE/p17_crossarch/p17_run_manifest.json
+  no_pass_fail_line_written_by_runner: true

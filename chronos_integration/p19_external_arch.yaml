@@ -1,0 +1,227 @@
+schema_version: 1
+run_id: p19_external_arch_v1
+experiment: p19_external_arch_input_tolerance_probe
+signal: P19_external_arch_input_resolution_tolerance_curve
+status: descriptive_no_pass_fail_line
+description: >-
+  descriptive, no pass/fail line: reports per-dataset relative worsening
+  curves only. Cousin of p17_crossarch.yaml (frozen
+  Chronos-Bolt-Small + Chronos-2) and p14_input_tolerance.yaml
+  (Chronos-T5 family) -- this file probes two external-vendor time
+  series foundation models with the same data-space input-coarsening
+  operator. Purpose: check whether the plateau-then-cliff
+  input-resolution-tolerance shape observed on the Chronos ecosystem also
+  holds on architecturally different external checkpoints (Google TimesFM
+  2.0-500m-pytorch; Salesforce Moirai 1.1-R-large).
+
+base:
+  e8_config_file: e8_preregistered.yaml
+  e8_config_sha256: 97e542fee1d0cb86fb182813ebb4a83db16acf61290f49f9f67f9b04e30f5ffd
+  e8_runner_file: run_e8_chronos.py
+  e8_runner_sha256: 1a18b64181aa218dc0cc245a8cf5902083e55e2dbcb1c5eb5b235938732773b3
+  e12_runner_file: run_e12_readout.py
+  e12_runner_sha256: fecd90cfedf0010a0dcecfa8a05bcad20aedb60d8ab68f16c1d557717a975d9c
+  reused_functions_from_e8: [split_indices]
+  reused_functions_from_e12: [bin_boundaries, bin_centers, bin_index, quantize_dequantize, clip_fraction]
+  base_files_must_not_be_modified: true
+  split_indices_reproduction_test: >-
+    execution-copy runner reimplements split_indices(length, split_train,
+    split_dev) inline with the same math; a unit test asserts per-value
+    equality with e8.split_indices for length in {17420, 17544, 26304, 52696,
+    69680, 7588} and split={train:0.6, dev:0.2, test:0.2}.
+
+interface:
+  models:
+    - id: timesfm_2_0_500m
+      hf_name: google/timesfm-2.0-500m-pytorch
+      family: timesfm
+      role: descriptive_curve_only
+      inference_mode: single_channel_per_call
+      output: native_quantile_levels_from_model
+      python_env: /PATH/TO/WORKSPACE/anaconda3/envs/tsfm/bin/python
+      quantile_levels_source: >-
+        timesfm inference exposes forecasts at quantile levels
+        [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9] alongside the mean; we
+        use those nine quantile levels as the model's native levels.
+      import_hint: "from timesfm import TimesFm_2p0_500M_torch, ForecastConfig"
+    - id: moirai_1_1_R_large
+      hf_name: Salesforce/moirai-1.1-R-large
+      hf_name_fallback: Salesforce/moirai-1.0-R-large
+      family: moirai
+      role: descriptive_curve_only
+      inference_mode: single_channel_per_call_univariate
+      output: empirical_quantiles_from_sample_forecasts
+      python_env: /PATH/TO/WORKSPACE/anaconda3/envs/uni2ts/bin/python
+      quantile_levels_source: >-
+        moirai emits sample paths (num_samples=100); at horizon 1 we take the
+        empirical quantiles at [0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9] using
+        numpy.quantile with method="linear" so both models are scored on the
+        same nine quantile levels.
+      num_samples: 100
+      patch_size: 32
+      patch_size_choice_note: >-
+        MoiraiModule exposes patch_sizes = [8, 16, 32, 64, 128]. `auto` mode
+        runs one forward pass per patch size and picks the argmin val_loss
+        candidate — which multiplies inference cost by 5x and, more
+        importantly, lets the choice of patch depend on the input
+        coarsening. Since P19 is measuring how a fixed model reacts to
+        input coarsening at the data layer, we fix patch_size=32 for all
+        forward calls (patch=32 with context=128 gives 4 patches, matching
+        the chronos-bolt-small 32-patch semantics used in P17). This
+        keeps every B_in comparable to every other B_in within Moirai.
+      import_hint: "from uni2ts.model.moirai import MoiraiModule, MoiraiForecast"
+  backbone: frozen (pretrained checkpoint, no gradient update)
+  value_range_for_quantization: [-15.0, 15.0]
+  binning: uniform_bins_bucket_center_reconstruction
+  scale_definition: mean_absolute_value_of_original_context_fallback_1.0
+  input_quantization: quantize_dequantize_on_scaled_context_then_multiply_by_scale
+  native_arm_definition: unchanged_original_context_fed_through_model_pipeline
+  metric_family: pinball_loss_averaged_over_native_quantile_levels
+  pinball_definition: >-
+    for each quantile level q with prediction y_hat_q and target y:
+    max(q * (y - y_hat_q), (q - 1.0) * (y - y_hat_q)); the reported per-window
+    metric is the arithmetic mean over the model's native quantile levels.
+  metric_normalization: divide_by_train_split_channel_mean_absolute_deviation
+  clip_fraction_recording: per_channel_per_B_in
+  horizon: 1
+  no_stochastic_component: forecasts_are_deterministic_given_context_and_model
+  no_stochastic_component_note_moirai: >-
+    Moirai uses ancestral sampling; per-call determinism is achieved by
+    setting torch.manual_seed(0) immediately before every forecast batch. The
+    seed is recorded in the run manifest; changing it is a protocol change.
+
+data:
+  authoritative_root: /PATH/TO/DATA
+  datasets:
+    - name: ETTh1
+      file: ETTh1.csv
+      channel_rule: use_all_seven_target_columns
+      channel_columns: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      required: true
+    - name: ETTh2
+      file: ETTh2.csv
+      channel_rule: use_all_seven_target_columns
+      channel_columns: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      required: true
+    - name: ETTm1
+      file: ETTm1.csv
+      channel_rule: use_all_seven_target_columns
+      channel_columns: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      required: true
+    - name: ETTm2
+      file: ETTm2.csv
+      channel_rule: use_all_seven_target_columns
+      channel_columns: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      required: true
+    - name: exchange_rate
+      file: exchange_rate.csv
+      channel_rule: use_all_eight_currency_columns
+      channel_columns: [col_0, col_1, col_2, col_3, col_4, col_5, col_6, col_7]
+      required: true
+    - name: electricity
+      file: electricity.csv
+      channel_rule: rng_default_rng_seed_424242_choose_32_indices_without_replacement_then_sorted
+      channel_sampling_seed: 424242
+      n_channels: 32
+      channel_column_prefix: "col_"
+      channel_pool_size: 321
+      required: true
+    - name: weather
+      file: weather.csv
+      channel_rule: use_all_twenty_one_weather_columns
+      channel_pool_expected_count: 21
+      required: false
+      required_note: >-
+        weather.csv column headers contain a stray non-UTF8 byte; runner reads
+        the CSV, drops any column whose name matches {"date","time","timestamp"}
+        case-insensitively, then keeps the next 21 columns in file order.
+    - name: traffic
+      file: traffic.csv
+      channel_rule: rng_default_rng_seed_424242_choose_32_indices_without_replacement_then_sorted
+      channel_sampling_seed: 424242
+      n_channels: 32
+      channel_column_prefix: ""
+      channel_pool_size: 862
+      required: false
+  split:
+    train: 0.6
+    dev: 0.2
+    test: 0.2
+    chronology_preserved: true
+    split_function: reimplemented_inline_with_unit_test_against_run_e8_chronos_split_indices
+  context_length: 128
+  prediction_length: 1
+  test_windows_per_channel_cap: 2000
+  test_window_selection: if_available_greater_than_cap_take_deterministic_evenly_spaced_indices
+
+design:
+  B_in_grid: [8, 16, 32, 64, 128, 256, 512, 1024, native]
+  channels_are_treated_as_independent_domains: true
+  no_stochastic_seed_dimension_for_deterministic_models: true
+  moirai_seed: 0
+  moirai_num_samples: 100
+  quantile_levels_for_pinball: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+  quantile_levels_for_pinball_note: >-
+    Both external models expose (or can produce) forecasts at these nine
+    quantile levels. TimesFM: native output at exactly these levels. Moirai:
+    empirical quantiles from 100 sample paths at the same nine levels. The
+    curve object being reported is model-internal relative worsening
+    (%_vs_native); the shared quantile grid ensures the metric definition is
+    identical across models.
+
+metric:
+  reduce_over_horizon: mean_over_horizon_1
+  reduce_over_quantile_levels: arithmetic_mean_over_nine_quantile_levels
+  per_window_output: normalized_pinball_loss
+  per_channel_reduction: mean_over_test_windows
+  per_dataset_reduction: median_over_channels
+  curve_object_relative_to_native: (metric_at_B_in_minus_metric_at_native)_divided_by_metric_at_native
+  cross_model_aggregation_forbidden: true
+
+execution:
+  authoritative_host: gpu-server
+  isolated_env_reason: >-
+    the ts and ts2 envs are shared by the other chronos_integration experiments
+    and must not be mutated. tsfm and uni2ts are
+    separate Python 3.11 conda envs reserved for p19; no pip
+    installation touches ts / ts2. Each of TimesFM and Moirai lives in its
+    own env because their pinned dependency stacks (torch, einops,
+    huggingface_hub, jax etc.) are known to conflict.
+  hf_endpoint: https://hf-mirror.com
+  hf_cache_root: /PATH/TO/HF_CACHE
+  output_root: /PATH/TO/WORKSPACE/p19_external
+  code_dir: /PATH/TO/WORKSPACE/code_p19
+  local_artifact_root: chronos_integration/p19_external
+  tmux_session: p19-external
+  gpu_selection_note: >-
+    Formal run only starts after nvidia-smi reports memory-used <100 MiB and
+    utilization 0% on an idle card. Preferred: GPU 5, 6, 7;
+    fallback GPU 2. The chosen GPU is written into the manifest.
+  eval_dtype: float32
+  eval_batch_size: 32
+  quantile_precision_probe_tolerance: 1.0e-6
+  no_git_in_execution_copy_note: >-
+    execution copy is rsync'd without .git; runners require the caller to
+    inject TSRD_SOURCE_GIT_HASH=<the local repo HEAD at rsync time> so the
+    git_hash helper returns a real commit.
+
+reporting:
+  per_row_csv: /PATH/TO/WORKSPACE/p19_external/per_window_metric.csv
+  per_row_columns:
+    - model_id
+    - dataset
+    - channel
+    - B_in
+    - window_index
+    - endpoint
+    - normalized_pinball_loss
+    - clip_fraction_of_scaled_context
+  per_dataset_curve_csv: /PATH/TO/WORKSPACE/p19_external/per_dataset_curve.csv
+  per_dataset_curve_columns:
+    - model_id
+    - dataset
+    - B_in
+    - median_normalized_pinball_across_channels
+    - relative_worsening_vs_native_median
+  run_manifest_json: /PATH/TO/WORKSPACE/p19_external/p19_run_manifest.json
+  no_pass_fail_line_written_by_runner: true

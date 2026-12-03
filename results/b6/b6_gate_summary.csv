@@ -1,0 +1,4 @@
+dataset,n_series,psi_ratio_median,psi_ratio_ci_low,psi_ratio_ci_high,b_shift_median,b_shift_ci_low,b_shift_ci_high,regret_gap_median,regret_gap_ci_low,regret_gap_ci_high,G1,G2,G3,all_G1_G2_G3,ci_label,followup_trigger
+ETTh1,7,1.0880795128548642,1.0629833308382999,1.1132293529861674,0.0,0.0,0.0,0.0,0.0,0.0,False,False,False,False,exploratory,False
+Electricity,50,1.0380157275592312,1.0288098910484966,1.0488179328072178,0.0,0.0,0.0,0.0,0.0,0.0,False,False,False,False,series_bootstrap,False
+Traffic,50,1.013188223560264,1.0100970596802865,1.017719274224528,0.0,0.0,0.0,0.0,0.0,0.0,False,False,False,False,series_bootstrap,False

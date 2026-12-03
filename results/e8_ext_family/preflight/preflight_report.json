@@ -1,0 +1,103 @@
+{
+  "seed": 6999,
+  "jobs": [
+    {
+      "n_steps": 1200,
+      "losses_all_finite": true,
+      "initial_loss": 8.316972732543945,
+      "final_loss": 2.7387571334838867,
+      "final_leq_initial": true,
+      "embedding_rows": 4096,
+      "embedding_rows_match_V": true,
+      "output_head_rows": 4096,
+      "output_head_rows_match_V": true,
+      "tied_embeddings": true,
+      "embedding_parameters": 1048576,
+      "total_parameters": 8394496,
+      "gates_pass": true,
+      "family": "scratch",
+      "V": 4096,
+      "seed": 6999,
+      "train_wallclock_seconds": 65.99929438502295,
+      "n_sliding_windows": 7224
+    },
+    {
+      "n_steps": 1200,
+      "losses_all_finite": true,
+      "initial_loss": 8.778266906738281,
+      "final_loss": 1.4557504653930664,
+      "final_leq_initial": true,
+      "embedding_rows": 4096,
+      "embedding_rows_match_V": true,
+      "output_head_rows": 4096,
+      "output_head_rows_match_V": true,
+      "tied_embeddings": true,
+      "embedding_parameters": 1048576,
+      "total_parameters": 8394496,
+      "gates_pass": true,
+      "family": "surgery_finetune",
+      "V": 4096,
+      "seed": 6999,
+      "train_wallclock_seconds": 47.16078245599056,
+      "n_sliding_windows": 7224
+    },
+    {
+      "n_steps": 1200,
+      "losses_all_finite": true,
+      "initial_loss": 8.130553245544434,
+      "final_loss": 1.3144241571426392,
+      "final_leq_initial": true,
+      "embedding_rows": 2048,
+      "embedding_rows_match_V": true,
+      "output_head_rows": 2048,
+      "output_head_rows_match_V": true,
+      "tied_embeddings": true,
+      "embedding_parameters": 524288,
+      "total_parameters": 7870208,
+      "gates_pass": true,
+      "family": "surgery_finetune",
+      "V": 2048,
+      "seed": 6999,
+      "train_wallclock_seconds": 52.06109610100975,
+      "n_sliding_windows": 7224
+    }
+  ],
+  "mc_probe": {
+    "job": [
+      "scratch",
+      4096
+    ],
+    "eval_sampling_seeds": [
+      910001,
+      910002
+    ],
+    "per_domain_relative_difference": {
+      "ETTh1/HUFL": 0.0005379015137185403,
+      "ETTh1/HULL": 0.00035802567400850487,
+      "ETTh1/MUFL": 0.0003803480774200527,
+      "ETTh1/MULL": 0.00016607307032039036,
+      "ETTh1/LUFL": 0.006913663727045164,
+      "ETTh1/LULL": 0.003315280119422588,
+      "ETTh1/OT": 0.0007548325306913733
+    },
+    "max_relative_difference": 0.006913663727045164,
+    "mean_relative_difference": 0.0017751606732323735,
+    "eval_pass_wallclock_seconds": [
+      24.1254987649736,
+      20.6416733750375
+    ],
+    "note": "relative differences only; CRPS levels are not persisted (results-blind preflight)"
+  },
+  "loss_gates_all_pass": true,
+  "G_free_gpus": 6,
+  "nvidia_smi_raw": "0, 1590, 41\n1, 14958, 0\n2, 1, 0\n3, 1, 0\n4, 1, 0\n5, 1, 0\n6, 1, 0\n7, 1, 0\n",
+  "free_g_raw": "              total        used        free      shared  buff/cache   available\nMem:            156          31           3           0         122         123\nSwap:             0           0           0\n",
+  "t_train_max_seconds": 65.99929438502295,
+  "t_eval_max_seconds": 24.1254987649736,
+  "t_job_max_seconds": 90.12479314999655,
+  "eta_seconds": 1411.123138349969,
+  "eta_budget_seconds": 21600.0,
+  "eta_pass": true,
+  "created_at_utc": "2026-07-21T20:21:17.461459+00:00",
+  "source_git_hash": "ebda877a2258a64397cb3ac01824b791d89262a6"
+}

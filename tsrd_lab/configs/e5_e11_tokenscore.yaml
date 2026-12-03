@@ -1,0 +1,103 @@
+schema_version: 1
+run_id: e5_e11_tokenscore_v1
+experiment: e5_tokenscore_and_e11_effective_sample_size
+status: preregistered_frozen_before_any_e5_or_e11_result
+frozen_date: '2026-07-15'
+
+legacy_disclosure:
+  prior_real_data_B_sweeps_observed: true
+  artifacts:
+    - tsrd_lab/results/multi_series_sweep/summary.csv
+    - tsrd_lab/results/real_data_sweep/all_datasets.csv
+  prior_TokenScore_values_observed: false
+  prior_five_fraction_n0_fit_observed: false
+  protocol_must_not_be_described_as_blind_to_legacy_B_sweeps: true
+
+tokenizer_candidates:
+  family: uniform_bins_training_mean_absolute_scale
+  B: [8, 16, 32, 64, 128, 256, 512, 1024]
+  tied_input_output_grid: true
+  truncation: tail_probability_1_over_B
+
+estimator:
+  kind: count
+  order: 1
+  alpha: 1.0
+  backoff: true
+
+tokenscore:
+  formula: D_hat_out_plus_c_times_R_times_Psi_hat_n
+  D_hat_out: mean_absolute_training_quantization_error
+  R: fitted_raw_half_range
+  Psi_hat_n: sum_over_contexts_pi_hat_times_min_1_sqrt_B_over_N_context
+  c:
+    calibration_data: synthetic_only
+    frozen_before_real_evaluation: true
+    candidate_grid: [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0]
+    selection: minimum_median_relative_CRPS_regret_ties_choose_smaller_c
+    train_fractions: [0.10, 0.30, 1.00]
+    synthetic_processes:
+      - {name: AR1, kind: ar1, phi: [0.6], sigma: 1.0, length: 60000}
+      - {name: AR2, kind: ar2, phi: [0.4, 0.2], sigma: 1.0, length: 60000}
+      - {name: StudentT_AR1_df3, kind: heavytail_ar1, phi: [0.5], df: 3.0, innovation_scale: 1.0, length: 60000}
+    seeds: [6101, 6102, 6103, 6104, 6105]
+
+E5:
+  signal: P9
+  classification: APPENDIX_ONLY_NO_GATE
+  real_train_fractions: [0.25, 0.50, 1.00]
+  oracle: minimum_test_CRPS_over_frozen_B_grid
+  regret: (selected_CRPS_minus_oracle_CRPS)_divided_by_oracle_CRPS
+  numeric_threshold: 0.05
+  statistic: median_relative_CRPS_regret
+  pass_rule: median_relative_CRPS_regret_less_than_or_equal_to_0.05
+  inference:
+    paired: true
+    bootstrap_unit: dataset
+    within_dataset_series_are_not_independent: true
+    replicates: 10000
+    seed: 95173
+    confidence: 0.95
+    CI_is_reported_but_not_part_of_pass_rule: true
+  limitation: single_synthetic_calibration_constant_may_not_transfer
+
+E11:
+  classification: APPENDIX_OR_QUALITATIVE_REMARK
+  fractions_percent: [1, 3, 10, 30, 100]
+  model: B_star_equals_a_times_n_plus_n0_to_power_1_over_d_plus_2
+  d: 1
+  fitting: per_series_profile_nonlinear_least_squares_then_dataset_cluster_bootstrap
+  bootstrap_unit: dataset
+  bootstrap_replicates: 10000
+  bootstrap_seed: 95174
+  confidence: 0.95
+  stability_rule:
+    finite_positive_n0_required: true
+    CI_upper_divided_by_CI_lower_max: 100.0
+  unstable_action: qualitative_Remark_only_and_do_not_report_numeric_n0
+  no_binary_success_threshold: true
+
+evaluation:
+  chronology_preserved: true
+  holdout_fraction: 0.20
+  metric: CRPS
+  same_holdout_and_training_prefix_across_B: true
+  real_datasets:
+    - name: ETTh1
+      path: /PATH/TO/LTSF_DATA/ETTh1.csv
+      columns: all_7_non_date_columns
+      sha256: f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066
+    - name: Electricity
+      path: /PATH/TO/LTSF_DATA/electricity.csv
+      columns: sample_50_without_replacement_seed_42
+      sha256: 7e45845d54c5219bad0ae6bc1b5316cf8ff9cead5d33fa998a5a51c2e4a497ad
+    - name: Traffic
+      path: /PATH/TO/LTSF_DATA/traffic.csv
+      columns: sample_50_without_replacement_seed_42
+      sha256: cb06463d56fa17d87f47027cd9389ceae82a69eddee51cdb61480e120dab0b16
+
+execution:
+  authoritative_host: gpu-server
+  authoritative_python_env: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  output_root: /PATH/TO/WORKSPACE/e5_e11_tokenscore_v1
+  num_shards: 8

@@ -1,0 +1,72 @@
+schema_version: 1
+run_id: e8_chronos_v1_stage3
+signal: P10
+status: COMPLETE
+judgment_eligible: false
+authorized_at_utc: '2026-07-14T20:47:03.368095+00:00'
+source_git_hash: 5f18d95dcbecd2702e497176d678ff85a602d5e6
+base_config_sha256: a7d2e17aeb4237b4621bf43e3a9a870a3298caa7a76da60f9846e6d2dd51a5eb
+stage2_amendment_sha256: ed4ec56802d9c942ab058f36f9cbfaae3b670650eb0715218e4dad733c3f81b3
+stage3_protocol_path: /PATH/TO/WORKSPACE/tsrd/chronos_integration/e8_stage3.yaml
+stage3_protocol_sha256: 03733a2daa16d977326b36657a57c067a19700b8ade2343332ba91b53f73a80b
+selection:
+  metric: median_normalized_CRPS_across_preregistered_domains_after_mean_over_stage2_seeds
+  direction: minimize
+  tie_break: smaller_V
+  winners:
+    scratch: 1024
+    original_checkpoint: 4096
+    surgery_finetune: 1024
+    reset_finetune: 256
+stage3:
+  seeds:
+  - 5301
+  - 5302
+  - 5303
+  - 5304
+  - 5305
+  steps: 1200
+  split: test
+  windows_per_domain: all
+  horizon: 1
+  expected_jobs: 20
+reporting:
+  status: descriptive_supplement_only
+  aggregate_seed_within_cluster: mean_normalized_CRPS
+  aggregate_clusters:
+  - median
+  - mean
+  paired_comparison: surgery_winner_vs_original_checkpoint
+  bootstrap_unit: dataset/domain
+  bootstrap_replicates: 10000
+  bootstrap_seed: 918274
+  confidence: 0.95
+  cannot_reverse_stage2_verdict: true
+completed_at_utc: '2026-07-14T20:56:48.733332+00:00'
+result:
+  signal: P10
+  status: COMPLETED_DESCRIPTIVE
+  judgment_eligible: false
+  cannot_reverse_stage2_verdict: true
+  split: test
+  horizon: 1
+  n_clusters: 7
+  n_jobs: 20
+  seeds:
+  - 5301
+  - 5302
+  - 5303
+  - 5304
+  - 5305
+  winners:
+    scratch: 1024
+    original_checkpoint: 4096
+    surgery_finetune: 1024
+    reset_finetune: 256
+  surgery_vs_original_median_delta: 0.08829916994756462
+  surgery_vs_original_mean_delta: 0.08865468468594329
+  surgery_vs_original_ci95_median_delta:
+  - 0.04145371731683887
+  - 0.13437646627098304
+  interpretation: descriptive supplement; Stage-2 P10 remains frozen
+  created_at_utc: '2026-07-14T20:56:48.727785+00:00'

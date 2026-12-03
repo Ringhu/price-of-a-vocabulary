@@ -1,0 +1,47 @@
+schema_version: 1
+run_id: phase5_p20_masking_20260727
+signal: E-P20a
+status: ANALYZED
+started_at_utc: '2026-07-27T15:12:45.165266+00:00'
+queue_updated_at_utc: '2026-07-27T15:53:25.013567+00:00'
+source_git_hash: b636d165040c95c4bdd6b57c36296be39afed1ac
+protocol_sha256: 6b83f945367321d484bc52e27fce581ba734b375d9522ae8c67516cbea5eac05
+expected_tasks: 240
+gpu_pool:
+- 0
+- 3
+- 4
+- 5
+- 6
+- 7
+gpu_assignment:
+  shard_0: 0
+  shard_1: 3
+  shard_2: 4
+  shard_3: 5
+  shard_4: 6
+  shard_5: 7
+environment:
+  python: 3.11.12 | packaged by conda-forge | (main, Apr 10 2025, 22:23:25) [GCC 13.3.0]
+  torch: 2.6.0+cu124
+  transformers: 4.52.2
+host: gpu-server
+initial_protocol_sha256: 73b36bd225f17bc0383bf916494b37cca83fcbee1c5796dc012fc6ecf5545c3e
+execution_amendments:
+- kind: carrier_compatibility_fix
+  reason: restored P18 exclude_columns rules before any traffic job completed
+  completed_jobs_before_pause: 58
+  numerically_unaffected_completed_datasets:
+  - ETTh1
+  - ETTm1
+  amended_protocol_sha256: 6b83f945367321d484bc52e27fce581ba734b375d9522ae8c67516cbea5eac05
+analysis_completed_at_utc: '2026-07-27T16:51:27.787838+00:00'
+completed_jobs: 240
+analysis_source_git_hash: b636d165040c95c4bdd6b57c36296be39afed1ac
+last_consistency:
+  reference: /PATH/TO/WORKSPACE/p18_arch_decoder/p18arch_per_cell_summary.csv
+  n_cells: 24
+  median_absolute_relative_difference: 0.005363903757046146
+  threshold: 0.05
+  passed: true
+verdict_status: NOT_CONFIRMED

@@ -1,0 +1,43 @@
+{
+  "signal": "P8_ext",
+  "mode": "preflight",
+  "judgment_eligible": false,
+  "results_blind": "no W1 or exponent computed, printed, or written",
+  "seed": 9901,
+  "B_out": 512,
+  "n_pairs": 131072,
+  "a_head": {
+    "fit_device": "closed_form",
+    "wall_seconds": 0.00026597303804010153,
+    "gate_failures": []
+  },
+  "b1_head": {
+    "diagnostics": {
+      "device": "cuda",
+      "closure_evaluations": 40,
+      "reported_lbfgs_loss": 815718.7706477303,
+      "minimum_probability": 0.0004074907744994669,
+      "threshold_min_gap": 0.006763444840283128,
+      "score_mean": 6.938893903907228e-17,
+      "final_nll_summed": 800354.3983807695,
+      "final_nll_mean": 6.106219470068127,
+      "final_grad_inf_norm_mean_nll": 5.541489539070651e-10,
+      "pmf_row_sum_max_abs_dev": 1.1102230246251565e-16,
+      "wall_seconds": 1.9384416399989277
+    },
+    "gate_failures": []
+  },
+  "gates": {
+    "b1_final_grad_inf_norm_mean_nll_max": 1e-06,
+    "pmf_row_sum_abs_dev_max": 1e-08,
+    "single_fit_wall_seconds_max": 600.0
+  },
+  "t512_seconds": 1.9384416399989277,
+  "eta_formula": "210 * t512 + 300",
+  "eta_seconds": 707.0727443997748,
+  "eta_budget_seconds": 10800.0,
+  "eta_within_budget": true,
+  "peak_rss_mb": 850.9296875,
+  "all_gates_passed": true,
+  "completed_at_utc": "2026-07-21T18:10:45.739146+00:00"
+}

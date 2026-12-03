@@ -1,0 +1,234 @@
+{
+  "signal": "P14_input_resolution_tolerance_curve",
+  "experiment": "e_input_tolerance_probe_multi_model_multi_dataset",
+  "model_arm": "amazon/chronos-t5-tiny",
+  "n_datasets_judged": 8,
+  "per_dataset": {
+    "ETTh1": {
+      "n_channels": 7,
+      "plateau": {
+        "B_in": 256,
+        "reference": "native",
+        "median_delta": 0.0701100537805868,
+        "ci95_median_delta": [
+          0.04380144546940217,
+          0.21225833290641724
+        ],
+        "margin": 0.1,
+        "status": "NOT_CONFIRMED",
+        "criterion": "median_relative_worsening_bootstrap_CI_upper_endpoint_strictly_less_than_plus_0.10"
+      },
+      "cliff": {
+        "B_in": 8,
+        "reference": "native",
+        "median_delta": 1.732041253046478,
+        "ci95_median_delta": [
+          1.508048806225302,
+          2.5431023316536514
+        ],
+        "margin": 0.5,
+        "status": "CONFIRMED",
+        "criterion": "median_relative_worsening_bootstrap_CI_lower_endpoint_strictly_greater_than_plus_0.50"
+      }
+    },
+    "ETTh2": {
+      "n_channels": 7,
+      "plateau": {
+        "B_in": 256,
+        "reference": "native",
+        "median_delta": 0.18529406519418676,
+        "ci95_median_delta": [
+          0.09937879443427387,
+          0.8771981712707054
+        ],
+        "margin": 0.1,
+        "status": "NOT_CONFIRMED",
+        "criterion": "median_relative_worsening_bootstrap_CI_upper_endpoint_strictly_less_than_plus_0.10"
+      },
+      "cliff": {
+        "B_in": 8,
+        "reference": "native",
+        "median_delta": 1.807310566957987,
+        "ci95_median_delta": [
+          1.2026036033094925,
+          1.8759286320112645
+        ],
+        "margin": 0.5,
+        "status": "CONFIRMED",
+        "criterion": "median_relative_worsening_bootstrap_CI_lower_endpoint_strictly_greater_than_plus_0.50"
+      }
+    },
+    "ETTm1": {
+      "n_channels": 7,
+      "plateau": {
+        "B_in": 256,
+        "reference": "native",
+        "median_delta": 0.1238563733205571,
+        "ci95_median_delta": [
+          0.07046131104131838,
+          0.37459599212707523
+        ],
+        "margin": 0.1,
+        "status": "NOT_CONFIRMED",
+        "criterion": "median_relative_worsening_bootstrap_CI_upper_endpoint_strictly_less_than_plus_0.10"
+      },
+      "cliff": {
+        "B_in": 8,
+        "reference": "native",
+        "median_delta": 3.3047970707590357,
+        "ci95_median_delta": [
+          2.040824615432755,
+          6.116134315693182
+        ],
+        "margin": 0.5,
+        "status": "CONFIRMED",
+        "criterion": "median_relative_worsening_bootstrap_CI_lower_endpoint_strictly_greater_than_plus_0.50"
+      }
+    },
+    "ETTm2": {
+      "n_channels": 7,
+      "plateau": {
+        "B_in": 256,
+        "reference": "native",
+        "median_delta": 0.322247231471003,
+        "ci95_median_delta": [
+          0.16503197229025957,
+          0.5779247325737411
+        ],
+        "margin": 0.1,
+        "status": "NOT_CONFIRMED",
+        "criterion": "median_relative_worsening_bootstrap_CI_upper_endpoint_strictly_less_than_plus_0.10"
+      },
+      "cliff": {
+        "B_in": 8,
+        "reference": "native",
+        "median_delta": 2.2505857456532565,
+        "ci95_median_delta": [
+          1.7728023764679817,
+          3.300901990434638
+        ],
+        "margin": 0.5,
+        "status": "CONFIRMED",
+        "criterion": "median_relative_worsening_bootstrap_CI_lower_endpoint_strictly_greater_than_plus_0.50"
+      }
+    },
+    "exchange_rate": {
+      "n_channels": 8,
+      "plateau": {
+        "B_in": 256,
+        "reference": "native",
+        "median_delta": 2.514357471957325,
+        "ci95_median_delta": [
+          1.590777197107008,
+          2.656953310179295
+        ],
+        "margin": 0.1,
+        "status": "NOT_CONFIRMED",
+        "criterion": "median_relative_worsening_bootstrap_CI_upper_endpoint_strictly_less_than_plus_0.10"
+      },
+      "cliff": {
+        "B_in": 8,
+        "reference": "native",
+        "median_delta": 2.8870023496615387,
+        "ci95_median_delta": [
+          1.590777197107008,
+          3.5793556105953455
+        ],
+        "margin": 0.5,
+        "status": "CONFIRMED",
+        "criterion": "median_relative_worsening_bootstrap_CI_lower_endpoint_strictly_greater_than_plus_0.50"
+      }
+    },
+    "weather": {
+      "n_channels": 21,
+      "plateau": {
+        "B_in": 256,
+        "reference": "native",
+        "median_delta": 0.7796799107009138,
+        "ci95_median_delta": [
+          0.2351871107931671,
+          2.4923321750108176
+        ],
+        "margin": 0.1,
+        "status": "NOT_CONFIRMED",
+        "criterion": "median_relative_worsening_bootstrap_CI_upper_endpoint_strictly_less_than_plus_0.10"
+      },
+      "cliff": {
+        "B_in": 8,
+        "reference": "native",
+        "median_delta": 8.068780158328266,
+        "ci95_median_delta": [
+          2.374311259886681,
+          13.25680727254851
+        ],
+        "margin": 0.5,
+        "status": "CONFIRMED",
+        "criterion": "median_relative_worsening_bootstrap_CI_lower_endpoint_strictly_greater_than_plus_0.50"
+      }
+    },
+    "electricity": {
+      "n_channels": 32,
+      "plateau": {
+        "B_in": 256,
+        "reference": "native",
+        "median_delta": 0.4150416661524544,
+        "ci95_median_delta": [
+          0.3177562429625017,
+          0.49550094363085745
+        ],
+        "margin": 0.1,
+        "status": "NOT_CONFIRMED",
+        "criterion": "median_relative_worsening_bootstrap_CI_upper_endpoint_strictly_less_than_plus_0.10"
+      },
+      "cliff": {
+        "B_in": 8,
+        "reference": "native",
+        "median_delta": 5.714202722605213,
+        "ci95_median_delta": [
+          3.7198593074012374,
+          7.103350205144001
+        ],
+        "margin": 0.5,
+        "status": "CONFIRMED",
+        "criterion": "median_relative_worsening_bootstrap_CI_lower_endpoint_strictly_greater_than_plus_0.50"
+      }
+    },
+    "traffic": {
+      "n_channels": 32,
+      "plateau": {
+        "B_in": 256,
+        "reference": "native",
+        "median_delta": 0.2288815450648814,
+        "ci95_median_delta": [
+          0.17586399908834366,
+          0.2602378314197055
+        ],
+        "margin": 0.1,
+        "status": "NOT_CONFIRMED",
+        "criterion": "median_relative_worsening_bootstrap_CI_upper_endpoint_strictly_less_than_plus_0.10"
+      },
+      "cliff": {
+        "B_in": 8,
+        "reference": "native",
+        "median_delta": 4.752980319730288,
+        "ci95_median_delta": [
+          3.8984517398127903,
+          5.358316044542432
+        ],
+        "margin": 0.5,
+        "status": "CONFIRMED",
+        "criterion": "median_relative_worsening_bootstrap_CI_lower_endpoint_strictly_greater_than_plus_0.50"
+      }
+    }
+  },
+  "bootstrap": {
+    "seed": 918277,
+    "replicates": 10000,
+    "confidence": 0.95,
+    "unit": "channel_within_dataset"
+  },
+  "no_cross_dataset_aggregation": true,
+  "created_at_utc": "2026-07-22T03:19:14.941752+00:00",
+  "source_git_hash": "ebda877a2258a64397cb3ac01824b791d89262a6",
+  "protocol_sha256": "e3818c1793bbb36d342f2f7bee3bdc58510902b9fed93da3a6aa9ba465c8cf83"
+}

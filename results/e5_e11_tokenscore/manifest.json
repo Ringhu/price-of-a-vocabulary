@@ -1,0 +1,415 @@
+{
+  "completed_at_utc": "2026-07-14T21:18:24.443896+00:00",
+  "config_path": "tsrd_lab/configs/e5_e11_tokenscore.yaml",
+  "config_sha256": "a04fa3aef7e443c9e65841c8e6c507917030c5de5aba01eb6856cbeba02d5bca",
+  "dataset_evidence": {
+    "ETTh1": {
+      "columns": [
+        "HUFL",
+        "HULL",
+        "MUFL",
+        "MULL",
+        "LUFL",
+        "LULL",
+        "OT"
+      ],
+      "path": "/PATH/TO/LTSF_DATA/ETTh1.csv",
+      "sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066"
+    },
+    "Electricity": {
+      "columns": [
+        "297",
+        "147",
+        "131",
+        "24",
+        "249",
+        "307",
+        "191",
+        "219",
+        "85",
+        "141",
+        "111",
+        "319",
+        "119",
+        "21",
+        "225",
+        "148",
+        "146",
+        "312",
+        "56",
+        "243",
+        "169",
+        "246",
+        "51",
+        "194",
+        "271",
+        "284",
+        "120",
+        "28",
+        "237",
+        "273",
+        "196",
+        "179",
+        "208",
+        "136",
+        "276",
+        "205",
+        "19",
+        "216",
+        "133",
+        "264",
+        "163",
+        "68",
+        "23",
+        "231",
+        "211",
+        "53",
+        "108",
+        "37",
+        "26",
+        "255"
+      ],
+      "path": "/PATH/TO/LTSF_DATA/electricity.csv",
+      "sha256": "7e45845d54c5219bad0ae6bc1b5316cf8ff9cead5d33fa998a5a51c2e4a497ad"
+    },
+    "Traffic": {
+      "columns": [
+        "337",
+        "425",
+        "374",
+        "72",
+        "670",
+        "832",
+        "539",
+        "598",
+        "235",
+        "382",
+        "303",
+        "583",
+        "353",
+        "58",
+        "650",
+        "433",
+        "416",
+        "647",
+        "165",
+        "697",
+        "469",
+        "691",
+        "140",
+        "571",
+        "752",
+        "768",
+        "358",
+        "844",
+        "702",
+        "774",
+        "538",
+        "533",
+        "606",
+        "379",
+        "803",
+        "593",
+        "54",
+        "628",
+        "373",
+        "728",
+        "458",
+        "191",
+        "70",
+        "654",
+        "630",
+        "152",
+        "309",
+        "106",
+        "77",
+        "703"
+      ],
+      "path": "/PATH/TO/LTSF_DATA/traffic.csv",
+      "sha256": "cb06463d56fa17d87f47027cd9389ceae82a69eddee51cdb61480e120dab0b16"
+    }
+  },
+  "environment": {
+    "executable": "/PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python",
+    "host": "gpu-server",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "platform": "Linux-3.10.0-1160.119.1.el7.x86_64-x86_64-with-glibc2.29",
+    "python": "3.11.12 | packaged by conda-forge | (main, Apr 10 2025, 22:23:25) [GCC 13.3.0]",
+    "scipy": "1.15.3"
+  },
+  "experiment": "e5_tokenscore_and_e11_effective_sample_size",
+  "registered_at_utc": "2026-07-14T21:04:12.387746+00:00",
+  "registered_config": {
+    "E11": {
+      "bootstrap_replicates": 10000,
+      "bootstrap_seed": 95174,
+      "bootstrap_unit": "dataset",
+      "classification": "APPENDIX_OR_QUALITATIVE_REMARK",
+      "confidence": 0.95,
+      "d": 1,
+      "fitting": "per_series_profile_nonlinear_least_squares_then_dataset_cluster_bootstrap",
+      "fractions_percent": [
+        1,
+        3,
+        10,
+        30,
+        100
+      ],
+      "model": "B_star_equals_a_times_n_plus_n0_to_power_1_over_d_plus_2",
+      "no_binary_success_threshold": true,
+      "stability_rule": {
+        "CI_upper_divided_by_CI_lower_max": 100.0,
+        "finite_positive_n0_required": true
+      },
+      "unstable_action": "qualitative_Remark_only_and_do_not_report_numeric_n0"
+    },
+    "E5": {
+      "classification": "APPENDIX_ONLY_NO_GATE",
+      "inference": {
+        "CI_is_reported_but_not_part_of_pass_rule": true,
+        "bootstrap_unit": "dataset",
+        "confidence": 0.95,
+        "paired": true,
+        "replicates": 10000,
+        "seed": 95173,
+        "within_dataset_series_are_not_independent": true
+      },
+      "limitation": "single_synthetic_calibration_constant_may_not_transfer",
+      "numeric_threshold": 0.05,
+      "oracle": "minimum_test_CRPS_over_frozen_B_grid",
+      "pass_rule": "median_relative_CRPS_regret_less_than_or_equal_to_0.05",
+      "real_train_fractions": [
+        0.25,
+        0.5,
+        1.0
+      ],
+      "regret": "(selected_CRPS_minus_oracle_CRPS)_divided_by_oracle_CRPS",
+      "signal": "P9",
+      "statistic": "median_relative_CRPS_regret"
+    },
+    "estimator": {
+      "alpha": 1.0,
+      "backoff": true,
+      "kind": "count",
+      "order": 1
+    },
+    "evaluation": {
+      "chronology_preserved": true,
+      "holdout_fraction": 0.2,
+      "metric": "CRPS",
+      "real_datasets": [
+        {
+          "columns": "all_7_non_date_columns",
+          "name": "ETTh1",
+          "path": "/PATH/TO/LTSF_DATA/ETTh1.csv",
+          "sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066"
+        },
+        {
+          "columns": "sample_50_without_replacement_seed_42",
+          "name": "Electricity",
+          "path": "/PATH/TO/LTSF_DATA/electricity.csv",
+          "sha256": "7e45845d54c5219bad0ae6bc1b5316cf8ff9cead5d33fa998a5a51c2e4a497ad"
+        },
+        {
+          "columns": "sample_50_without_replacement_seed_42",
+          "name": "Traffic",
+          "path": "/PATH/TO/LTSF_DATA/traffic.csv",
+          "sha256": "cb06463d56fa17d87f47027cd9389ceae82a69eddee51cdb61480e120dab0b16"
+        }
+      ],
+      "same_holdout_and_training_prefix_across_B": true
+    },
+    "execution": {
+      "authoritative_host": 3090,
+      "authoritative_python_env": "/PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python",
+      "num_shards": 8,
+      "output_root": "/PATH/TO/WORKSPACE/e5_e11_tokenscore_v1"
+    },
+    "experiment": "e5_tokenscore_and_e11_effective_sample_size",
+    "frozen_date": "2026-07-15",
+    "legacy_disclosure": {
+      "artifacts": [
+        "tsrd_lab/results/multi_series_sweep/summary.csv",
+        "tsrd_lab/results/real_data_sweep/all_datasets.csv"
+      ],
+      "prior_TokenScore_values_observed": false,
+      "prior_five_fraction_n0_fit_observed": false,
+      "prior_real_data_B_sweeps_observed": true,
+      "protocol_must_not_be_described_as_blind_to_legacy_B_sweeps": true
+    },
+    "run_id": "e5_e11_tokenscore_v1",
+    "schema_version": 1,
+    "status": "preregistered_frozen_before_any_e5_or_e11_result",
+    "tokenizer_candidates": {
+      "B": [
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "family": "uniform_bins_training_mean_absolute_scale",
+      "tied_input_output_grid": true,
+      "truncation": "tail_probability_1_over_B"
+    },
+    "tokenscore": {
+      "D_hat_out": "mean_absolute_training_quantization_error",
+      "Psi_hat_n": "sum_over_contexts_pi_hat_times_min_1_sqrt_B_over_N_context",
+      "R": "fitted_raw_half_range",
+      "c": {
+        "calibration_data": "synthetic_only",
+        "candidate_grid": [
+          0.01,
+          0.02,
+          0.05,
+          0.1,
+          0.2,
+          0.5,
+          1.0,
+          2.0,
+          5.0,
+          10.0
+        ],
+        "frozen_before_real_evaluation": true,
+        "seeds": [
+          6101,
+          6102,
+          6103,
+          6104,
+          6105
+        ],
+        "selection": "minimum_median_relative_CRPS_regret_ties_choose_smaller_c",
+        "synthetic_processes": [
+          {
+            "kind": "ar1",
+            "length": 60000,
+            "name": "AR1",
+            "phi": [
+              0.6
+            ],
+            "sigma": 1.0
+          },
+          {
+            "kind": "ar2",
+            "length": 60000,
+            "name": "AR2",
+            "phi": [
+              0.4,
+              0.2
+            ],
+            "sigma": 1.0
+          },
+          {
+            "df": 3.0,
+            "innovation_scale": 1.0,
+            "kind": "heavytail_ar1",
+            "length": 60000,
+            "name": "StudentT_AR1_df3",
+            "phi": [
+              0.5
+            ]
+          }
+        ],
+        "train_fractions": [
+          0.1,
+          0.3,
+          1.0
+        ]
+      },
+      "formula": "D_hat_out_plus_c_times_R_times_Psi_hat_n"
+    }
+  },
+  "resolved": {
+    "B": [
+      8,
+      16,
+      32,
+      64,
+      128,
+      256,
+      512,
+      1024
+    ],
+    "E11_fractions_percent": [
+      1,
+      3,
+      10,
+      30,
+      100
+    ],
+    "E5_numeric_threshold": 0.05,
+    "n_real_jobs": 749,
+    "n_series": 107,
+    "real_fractions": [
+      0.01,
+      0.03,
+      0.1,
+      0.25,
+      0.3,
+      0.5,
+      1.0
+    ]
+  },
+  "result": {
+    "E11": {
+      "CI_upper_divided_by_CI_lower": 660.2262861598392,
+      "ci95_median_n0": null,
+      "diagnostic_unreported_n0_ci": [
+        181.58300152938588,
+        119885.87072950284
+      ],
+      "five_fraction_protocol_complete": true,
+      "fraction_of_series_with_nondecreasing_oracle_B": 0.9158878504672897,
+      "fractions_percent": [
+        1,
+        3,
+        10,
+        30,
+        100
+      ],
+      "median_n0": null,
+      "n_series": 107,
+      "numeric_n0_report_allowed": false,
+      "status": "QUALITATIVE_REMARK_ONLY",
+      "unstable_action": "qualitative_Remark_only_and_do_not_report_numeric_n0"
+    },
+    "E5": {
+      "bootstrap_unit": "dataset",
+      "calibrated_c": 0.1,
+      "ci95_median_relative_CRPS_regret": [
+        0.0,
+        0.02420864914590881
+      ],
+      "limitation": "single_synthetic_calibration_constant_may_not_transfer",
+      "mean_relative_CRPS_regret": 0.034812679879138074,
+      "median_relative_CRPS_regret": 0.007659456001197176,
+      "n_series_fraction_cells": 321,
+      "numeric_threshold": 0.05,
+      "passed": true,
+      "signal": "P9",
+      "status": "CONFIRMED_APPENDIX"
+    },
+    "config_sha256": "a04fa3aef7e443c9e65841c8e6c507917030c5de5aba01eb6856cbeba02d5bca",
+    "created_at_utc": "2026-07-14T21:18:24.443273+00:00",
+    "n_complete_jobs": 749,
+    "n_error_rows": 0,
+    "n_expected_jobs": 749,
+    "source_git_hash": "a4545bae0b17a130f05d517134ee46b423b7f912",
+    "status": "COMPLETE"
+  },
+  "run_id": "e5_e11_tokenscore_v1",
+  "schema_version": 1,
+  "source_file_sha256": {
+    "tsrd_lab/configs/e5_e11_tokenscore.yaml": "a04fa3aef7e443c9e65841c8e6c507917030c5de5aba01eb6856cbeba02d5bca",
+    "tsrd_lab/experiments/run_e5_e11_tokenscore.py": "6d3f642fbfd150b4ae63f73e57c13b8b71d24cd93f032ca86a0b647930b512dd",
+    "tsrd_lab/tsrd/estimators.py": "7eb2663dd5949fa9b4f0cb6aa0e4776a7e81514ade28cb2bc29e986a2a1914ba",
+    "tsrd_lab/tsrd/metrics.py": "9fd363daaf97a7a382fc206c09620fdda37a763618bf0fd913a89a48c73bad0a",
+    "tsrd_lab/tsrd/tokenizers.py": "74e5c8595c4989037f1c8962525e6cc524fb253ad85164b2b12f74b474858a12"
+  },
+  "source_git_hash": "a4545bae0b17a130f05d517134ee46b423b7f912",
+  "status": "COMPLETE"
+}

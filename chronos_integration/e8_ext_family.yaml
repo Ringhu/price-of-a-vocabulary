@@ -1,0 +1,92 @@
+schema_version: 1
+run_id: p12_e8_ext_family_v1
+experiment: e8_ext_family_vocab_fulltest
+signal: P12
+status: preregistered_frozen_before_any_p12_result
+
+base:
+  config_file: e8_preregistered.yaml
+  config_sha256: 97e542fee1d0cb86fb182813ebb4a83db16acf61290f49f9f67f9b04e30f5ffd
+  runner_file: run_e8_chronos.py
+  runner_sha256: 1a18b64181aa218dc0cc245a8cf5902083e55e2dbcb1c5eb5b235938732773b3
+  reused_functions:
+    - load_domains
+    - make_windows
+    - configure_pipeline
+    - train_pipeline
+    - evaluate_pipeline
+    - split_indices
+    - evaluation_endpoints
+  base_files_must_not_be_modified: true
+
+design:
+  families:
+    scratch:
+      role: primary
+      rationale: random_init_regime_matches_v5_mechanism_evidence_redline
+    surgery_finetune:
+      role: secondary_gatekept
+      rationale: pretrained_transfer_reference_same_merge_rule_as_frozen_e8
+  V_grid: [256, 512, 1024, 2048, 4096]
+  V_star: 1024
+  V_star_source: stage2_dev_mechanical_winner_frozen_2026-07-15_before_any_p12_data
+  baseline_V: 4096
+  seeds: [6201, 6202, 6203, 6204, 6205]
+  training_stage: 3
+  steps_must_equal: 1200
+  split: test
+  windows_per_domain: all
+  horizon: 1
+  expected_jobs: 50
+  budget_shift_disclosure: >-
+    dev selection happened at 600 training steps (Stage-2); P12 evaluates at
+    1200 steps on the full test split. P12 is a budget-shift holdout
+    confirmation of the dev-selected configuration, not a same-regime replica
+    and not a test of the theory selector.
+
+judgment:
+  delta_definition: (CRPS_V1024_minus_CRPS_V4096)_divided_by_CRPS_V4096_after_seed_mean_within_domain
+  statistic: median_delta
+  cluster_hierarchy: dataset/domain
+  n_clusters: 7
+  bootstrap:
+    replicates: 10000
+    seed: 918275
+    confidence: 0.95
+  primary:
+    family: scratch
+    pass_rule: upper_endpoint_of_domain_cluster_bootstrap_CI_of_median_delta_strictly_less_than_zero
+  secondary:
+    family: surgery_finetune
+    judgment_eligible_only_if_primary_pass: true
+    otherwise: descriptive_only
+  all_other_cells: descriptive_only
+  gate: false
+  interpretation: directional holdout confirmation, not a direct theorem test; no mechanism attribution
+  frozen_verdicts_untouched: [P8, P8_ext, P10]
+
+preflight:
+  seed: 6999
+  jobs:
+    - [scratch, 4096]
+    - [surgery_finetune, 4096]
+    - [surgery_finetune, 2048]
+  results_blind: true
+  loss_gate: all_losses_finite_and_final_leq_initial
+  mc_probe:
+    job: [scratch, 4096]
+    eval_sampling_seeds: [910001, 910002]
+    record: per_domain_relative_difference_only_no_crps_levels
+  eta_gate_seconds: 21600
+  eta_formula: ceil(50 / G_free_gpus) * t_job_max + 600
+
+execution:
+  authoritative_host: gpu-server
+  python_env: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  output_root: /PATH/TO/WORKSPACE/e8_ext_family
+  local_artifact_root: results/e8_ext_family
+  tmux_session: tsrd-p12p13
+  two_phase:
+    phase1: train_plus_checkpoint_plus_engineering_diagnostics_no_crps_codepath
+    phase2: unified_evaluation_only_after_check_phase1_gates_pass
+  eval_sampling_seed_rule: 700000_plus_job_seed_set_immediately_before_evaluation

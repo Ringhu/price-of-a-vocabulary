@@ -1,0 +1,178 @@
+schema_version: 1
+run_id: p14_ext_large_v1
+experiment: e_input_tolerance_probe_multi_model_multi_dataset
+signal: P14_input_resolution_tolerance_curve
+status: descriptive_extension_of_frozen_p14_no_judgment_line
+
+base:
+  e8_config_file: e8_preregistered.yaml
+  e8_config_sha256: 97e542fee1d0cb86fb182813ebb4a83db16acf61290f49f9f67f9b04e30f5ffd
+  e8_runner_file: run_e8_chronos.py
+  e8_runner_sha256: 1a18b64181aa218dc0cc245a8cf5902083e55e2dbcb1c5eb5b235938732773b3
+  e12_runner_file: run_e12_readout.py
+  e12_runner_sha256: fecd90cfedf0010a0dcecfa8a05bcad20aedb60d8ab68f16c1d557717a975d9c
+  reused_functions_from_e8: [read_yaml, sha256, git_hash, utc_now, split_indices]
+  reused_functions_from_e12: [bin_boundaries, bin_centers, bin_index, quantize_dequantize, clip_fraction, crps_pmf_rows]
+  base_files_must_not_be_modified: true
+
+interface:
+  models: [amazon/chronos-t5-large]
+  backbone: frozen (pretrained checkpoint, no gradient update)
+  original_V: 4096
+  n_special_tokens: 2
+  n_value_tokens: 4093
+  value_range: [-15.0, 15.0]
+  binning: uniform_bins_bucket_center_reconstruction
+  scale_definition: mean_absolute_value_of_original_context_fallback_1.0
+  input_quantization: quantize_dequantize_on_scaled_context_then_multiply_by_scale_then_original_tokenizer
+  native_arm_definition: unchanged_original_context_fed_through_original_tokenizer
+  eval_head: original_chronos_lm_head_softmax_over_4093_value_tokens_special_token_mass_dropped_then_renormalize
+  support: bucket_centers_of_original_tokenizer_multiplied_by_context_scale_per_window
+  crps: exact_discrete_O_B_piecewise_constant_cdf
+  crps_audit: matches_O_NB_pairwise_reference_within_1e-8
+  crps_normalization: divide_by_train_split_channel_mean_absolute_deviation
+
+data:
+  authoritative_root: /PATH/TO/DATA
+  datasets:
+    - name: ETTh1
+      file: ETTh1.csv
+      channel_rule: use_all_seven_target_columns
+      channel_columns: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+    - name: ETTh2
+      file: ETTh2.csv
+      channel_rule: use_all_seven_target_columns
+      channel_columns: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+    - name: ETTm1
+      file: ETTm1.csv
+      channel_rule: use_all_seven_target_columns
+      channel_columns: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+    - name: ETTm2
+      file: ETTm2.csv
+      channel_rule: use_all_seven_target_columns
+      channel_columns: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+    - name: exchange_rate
+      file: exchange_rate.csv
+      channel_rule: use_all_eight_currency_columns
+      channel_columns: [col_0, col_1, col_2, col_3, col_4, col_5, col_6, col_7]
+    - name: weather
+      file: weather.csv
+      channel_rule: use_all_twenty_one_weather_columns
+      channel_columns:
+        - "p (mbar)"
+        - "T (degC)"
+        - "Tpot (K)"
+        - "Tdew (degC)"
+        - "rh (%)"
+        - "VPmax (mbar)"
+        - "VPact (mbar)"
+        - "VPdef (mbar)"
+        - "sh (g/kg)"
+        - "H2OC (mmol/mol)"
+        - "rho (g/m**3)"
+        - "wv (m/s)"
+        - "max. wv (m/s)"
+        - "wd (deg)"
+        - "rain (mm)"
+        - "raining (s)"
+        - "SWDR (W/m\xB2)"
+        - "PAR (\xB5mol/m\xB2/s)"
+        - "max. PAR (\xB5mol/m\xB2/s)"
+        - "Tlog (degC)"
+        - "OT"
+    - name: electricity
+      file: electricity.csv
+      channel_rule: rng_default_rng_seed_424242_choose_32_indices_without_replacement_then_sorted
+      channel_sampling_seed: 424242
+      n_channels: 32
+      channel_column_prefix: "col_"
+      channel_pool_size: 321
+    - name: traffic
+      file: traffic.csv
+      channel_rule: rng_default_rng_seed_424242_choose_32_indices_without_replacement_then_sorted
+      channel_sampling_seed: 424242
+      n_channels: 32
+      channel_column_prefix: ""
+      channel_pool_size: 862
+  split:
+    train: 0.6
+    dev: 0.2
+    test: 0.2
+    chronology_preserved: true
+    split_function: reused_from_run_e8_chronos_split_indices
+  context_length: 128
+  prediction_length: 1
+  test_windows_per_channel_cap: 2000
+  test_window_selection: if_available_greater_than_cap_take_deterministic_evenly_spaced_indices
+
+design:
+  B_in_grid: [8, 16, 32, 64, 128, 256, 512, 1024, native]
+  channels_are_treated_as_independent_domains: true
+  model_arm_definitions:
+    large: {name: amazon/chronos-t5-large, role: descriptive_only}
+  extension_note: scale_extension_arm_of_p14_input_tolerance_v1_judgment_stays_with_frozen_tiny_verdict
+  seed_definition: no_stochastic_component_in_evaluation_deterministic_given_data_and_bin_grid
+
+judgment:
+  applies_only_to_model: amazon/chronos-t5-tiny
+  per_dataset_independent_no_cross_dataset_aggregation: true
+  unit_of_relative_worsening: (CRPS_at_B_in_minus_CRPS_native)_divided_by_CRPS_native_per_channel
+  bootstrap:
+    unit: channel_within_dataset
+    replicates: 10000
+    seed: 918277
+    confidence: 0.95
+    statistic: median_across_resampled_channels
+  plateau:
+    name: input_resolution_plateau_pass
+    B_in: 256
+    reference: native
+    pass_rule: median_relative_worsening_bootstrap_CI_upper_endpoint_strictly_less_than_plus_0.10
+    margin: 0.10
+    margin_anchor: prefixed_practical_tolerance_double_the_prior_ETTh1_pilot_observed_worsening_frozen_before_result
+  cliff:
+    name: input_resolution_cliff_pass
+    B_in: 8
+    reference: native
+    pass_rule: median_relative_worsening_bootstrap_CI_lower_endpoint_strictly_greater_than_plus_0.50
+    margin: 0.50
+    margin_anchor: prefixed_practical_severity_line_below_the_prior_ETTh1_pilot_observed_177pct_frozen_before_result
+  gate: false
+  interpretation: transfer_probe_of_L4_smoothness_dependent_resolution_tolerance_not_direct_theorem_test
+  small_and_base_arms:
+    status: DESCRIPTIVE_ONLY
+    no_pass_line_defined: true
+
+preflight:
+  dataset: ETTh1
+  model: amazon/chronos-t5-tiny
+  channel: OT
+  B_in_grid: [8, native]
+  gates:
+    crps_finite: true
+    native_median_crps_same_order_of_magnitude_as_prior_ETTh1_anchor_0.218: order_of_magnitude_only_not_a_numeric_gate
+    pmf_row_sum_max_abs_deviation: 1.0e-6
+    pmf_row_sum_gate_rationale: >-
+      P14 keeps decoder forward pass in float32 for speed (600+ inference cells
+      across three models). Chronos float32 softmax rowsum error is empirically
+      ~1e-7. Using the stricter 1e-8 gate of e12 would fail on legitimate float32 output.
+      1e-6 is a conservative float32 bound that still detects real numerical
+      corruption; renormalization is not applied so the raw deviation is
+      recorded per cell.
+
+execution:
+  authoritative_host: gpu-server
+  python_env: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  output_root: /PATH/TO/WORKSPACE/p14_input_tolerance
+  code_dir: /PATH/TO/WORKSPACE/code_p14
+  local_artifact_root: results/p14_input_tolerance
+  tmux_session: p14-input
+  visible_gpus: [0, 2]
+  gpu_visibility_note: >-
+    CUDA_VISIBLE_DEVICES fixed to "0,2" so only these two GPUs are used.
+  eval_dtype: float32
+  eval_batch_size: 64
+  no_git_in_execution_copy_note: >-
+    execution copy will be rsync'd without .git; runners require the caller to
+    inject TSRD_SOURCE_GIT_HASH=<the local repo HEAD at rsync time> so
+    run_e8_chronos.git_hash returns a real commit.

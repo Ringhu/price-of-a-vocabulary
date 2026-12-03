@@ -1,0 +1,47 @@
+schema_version: 1
+run_id: e8_chronos_v1_stage2_amendment
+experiment: e8_chronos_vocabulary_surgery
+signal: P10
+status: post_stage1_amendment
+amendment_date: '2026-07-15'
+base_config: chronos_integration/e8_preregistered.yaml
+base_config_sha256: 97e542fee1d0cb86fb182813ebb4a83db16acf61290f49f9f67f9b04e30f5ffd
+stage1_results_observed_before_amendment: true
+must_not_be_described_as_preregistered_before_stage1: true
+
+mechanical_stage1_top2:
+  scratch: [1024, 4096]
+  original_checkpoint: [4096]
+  surgery_finetune: [1024, 512]
+  reset_finetune: [256, 512]
+
+amended_promotions:
+  scratch: [1024, 4096]
+  original_checkpoint: [4096]
+  surgery_finetune: [1024, 512, 256, 4096]
+  reset_finetune: [256, 512]
+
+p10_contrast:
+  arm: surgery_finetune
+  theory_V: 256
+  baseline_V: 4096
+  pair_selected_from_stage1_dev_crps: false
+  dev_selected_values_are_descriptive: [1024, 512]
+
+stage2:
+  seeds: [5301, 5302, 5303]
+  steps: 600
+  split: dev
+  windows_per_domain: 128
+  expected_jobs: 27
+
+inference:
+  seed_aggregation: mean_normalized_CRPS_within_cluster_and_V
+  delta: (mean_CRPS_256_minus_mean_CRPS_4096)_divided_by_mean_CRPS_4096
+  cluster_unit: dataset/domain
+  statistic: median_cluster_delta
+  also_report: mean_cluster_delta
+  bootstrap_replicates: 10000
+  bootstrap_seed: 918273
+  confidence: 0.95
+  pass_rule: upper_endpoint_of_cluster_bootstrap_CI_strictly_less_than_zero

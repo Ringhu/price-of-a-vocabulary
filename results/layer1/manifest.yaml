@@ -1,0 +1,32 @@
+schema_version: 1
+stage: phase1_layer1_3090
+source_git_hash: 74b07df59f6ef960490989880ce4a70155c35b92
+remote_project: /PATH/TO/WORKSPACE/tsrd
+command: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python tsrd_lab/experiments/run_layer1.py
+environment:
+  python: 3.11.12
+  numpy: 2.3.5
+  scipy: 1.15.3
+  pandas: 2.2.3
+source_sha256:
+  tsrd_lab/experiments/run_layer1.py: 10e36ccb5595e00967c817fde7cc274efe102eaa5720258c67914fb1aa33ee23
+  tsrd_lab/experiments/run_count_experiments.py: e2cc4b5fcbaab5b02e1764a7e2c391cb47aaffcce9b95ba686b5cf19fe8397b0
+  tsrd_lab/tsrd/theory.py: 1a5d3cc8921fb19d610b5f2524bdc00b46c0bc2fefa6966c0e9f1c9e773a5d52
+  tsrd_lab/tsrd/metrics.py: 9fd363daaf97a7a382fc206c09620fdda37a763618bf0fd913a89a48c73bad0a
+  tsrd_lab/tsrd/processes.py: 700fa54b5456930b2598b8af74154cbc286e617f69756866f7c830f4ed130b9f
+  tsrd_lab/configs/phase0_constants.yaml: 6a60842ca947c05b613bb7e7a74eea0cfa06b43ee32237db104248eeebf92879
+attempts:
+  - log: layer1.log
+    passed: false
+    classification: SCIPY_API_COMPATIBILITY_BUG
+    detail: scipy_1_15_3_multivariate_normal_cdf_rejects_rng_keyword
+  - log: layer1_9d58ba1.log
+    passed: true
+    classification: PASS
+  - log: layer1_bb96c97.log
+    passed: true
+    classification: PASS_AFTER_RESUME_INFRASTRUCTURE
+  - log: layer1_74b07df.log
+    passed: true
+    classification: PASS_AFTER_RUN_LOCK
+result: ALL_LAYER_1_TESTS_PASSED

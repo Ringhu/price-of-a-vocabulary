@@ -1,0 +1,195 @@
+schema_version: 1
+run_id: b1b_vocab_law_20260717
+status: COMPLETE
+mode: full
+created_at_utc: '2026-07-16T17:40:24.459466+00:00'
+config_sha256: dae2437aed8a9afd01967999f679f3b9ff5a629fd37e2ea01410f74a3e0655cf
+source_sha256: d99686ecb835c7ebf433ed3576cdd4fb4a2bb86a38bf75e805cccc27d8197bdd
+bound_rows: 28017
+risk_rows: 4860
+timing_seconds_curve:
+  p50: 15.277117278514197
+  p95: 17.794690091424854
+w1:
+  pad: 8.0
+  n_grid: 4000
+environment:
+  host: gpu-server
+  platform: Linux-3.10.0-1160.119.1.el7.x86_64-x86_64-with-glibc2.29
+  python: 3.11.12 | packaged by conda-forge | (main, Apr 10 2025, 22:23:25) [GCC 13.3.0]
+  executable: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  numpy: 2.3.5
+  pandas: 2.2.3
+  scipy: 1.15.3
+registered_config:
+  schema_version: 1
+  run_id: b1b_vocab_law_20260717
+  status: frozen
+  date: '2026-07-17'
+  prediction: descriptive_bound_minimizer_and_measured_risk
+  execution:
+    host: gpu-server
+    python: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+    output_root: /PATH/TO/WORKSPACE/b_experiments/b1
+    workers: 8
+    seeds: 30
+    seed_values:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 25
+    - 26
+    - 27
+    - 28
+    - 29
+  bound_minimizer:
+    source_csv: b1a_occupancy_raw.csv
+    n:
+    - 1024
+    - 4096
+    - 16384
+    - 65536
+    - 262144
+    - 1048576
+    - 4194304
+    - 16777216
+    envelopes:
+    - K_envelope
+    - naive_dimension
+    - exact_binomial_plugin
+    formula: (1+2*Lambda_tot)*D_hat+4*R*envelope
+    arms:
+    - process: white_noise
+      k: 2
+      lambda:
+      - 0.0
+      - 0.0
+      Lambda_tot: 0.0
+    - process: white_noise
+      k: 3
+      lambda:
+      - 0.0
+      - 0.0
+      - 0.0
+      Lambda_tot: 0.0
+    - process: white_noise
+      k: 5
+      lambda:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      Lambda_tot: 0.0
+    - process: ar1_phi_0.98
+      k: 2
+      lambda:
+      - 0.98
+      Lambda_tot: 0.98
+    - process: ar1_phi_0.995
+      k: 2
+      lambda:
+      - 0.995
+      Lambda_tot: 0.995
+    - process: ar2
+      k: 2
+      lambda:
+      - 0.4
+      - 0.2
+      Lambda_tot: 0.6
+    sine_excluded_reason: no_finite_lag_Lipschitz_constant
+  selection_index_rules:
+    point_tie_relative_tolerance: 1.0e-12
+    tie_break: smallest_B
+    boundary_excluded_from_slope: true
+    near_minimizer_relative_factor: 1.01
+    near_minimizer_touching_boundary_but_argmin_interior: retain_and_mark_half_filled
+    minimum_interior_n_points: 4
+    insufficient_label: insufficient_interior
+    interval_slopes:
+    - minimum_near_minimizer_B
+    - maximum_near_minimizer_B
+  measured_risk:
+    B:
+    - 8
+    - 12
+    - 16
+    - 24
+    - 32
+    - 48
+    - 64
+    - 96
+    - 128
+    estimator:
+      kind: count
+      order_max: 2
+      alpha: 1.0
+      backoff: true
+    w1:
+      implementation: tsrd.metrics.w1_discrete_vs_analytic
+      pad: 8.0
+      n_grid: 4000
+    n_eval_histories: 256
+    n:
+      discrimination:
+      - 8000
+      - 32000
+      - 128000
+      oracle_appendix:
+      - 2000
+      - 8000
+      - 32000
+      - 128000
+      - 512000
+    processes:
+      discrimination:
+      - name: ar1_phi_0.98
+        kind: ar1
+        phi: 0.98
+        order: 2
+      - name: ar2
+        kind: gaussian_ar
+        phi:
+        - 0.4
+        - 0.2
+        order: 2
+      oracle_appendix:
+      - name: ar1_phi_0.6
+        kind: ar1
+        phi: 0.6
+        order: 1
+      - name: ar2
+        kind: gaussian_ar
+        phi:
+        - 0.4
+        - 0.2
+        order: 2
+      - name: sine_manifold
+        kind: iid_phase_pairs
+        omega: 1.4142135623730951
+        order: 2
+    sine_truth: exact_dirac_sum_p_times_abs_center_minus_target
+    population_oracle: across_seed_mean_risk_argmin_tie_smallest_B
+    per_seed_argmins_reported: true

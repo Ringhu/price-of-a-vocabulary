@@ -1,0 +1,37 @@
+{
+  "signal": "P18",
+  "experiment": "p18_dual_vocab_factorial_input_vs_output",
+  "status": "DESCRIPTIVE_NO_PASS_FAIL",
+  "n_cells_expected": 9,
+  "n_cells_present": 9,
+  "missing_jobs_count": 0,
+  "baseline_cell": {
+    "V_in": 4096,
+    "V_out": 4096,
+    "median": 0.5641471197548384
+  },
+  "argmin_cell": {
+    "V_in": 256,
+    "V_out": 1024,
+    "median": 0.5160078744367576
+  },
+  "cluster_bootstrap_configuration": {
+    "unit": "channel",
+    "replicates": 10000,
+    "seed": 918281,
+    "confidence": 0.95
+  },
+  "frozen_verdicts_untouched": [
+    "P8",
+    "P8_ext",
+    "P10",
+    "P12",
+    "P13",
+    "P15",
+    "P16"
+  ],
+  "comparison_to_P12": "forbidden_because_p18_diagonal_uses_split_segment_untied_embeddings",
+  "created_at_utc": "2026-07-22T04:04:08.996818+00:00",
+  "source_git_hash": "ebda877a2258a64397cb3ac01824b791d89262a6",
+  "protocol_sha256": "7b15d37777bd5a6e9d6dc653dbd6429c8f0ac90fce5ace01f12f9cbf16f1776c"
+}

@@ -1,0 +1,103 @@
+{
+  "B_ext": [
+    256,
+    512
+  ],
+  "anchor_cell": {
+    "B": 128,
+    "n": 8000,
+    "seed": 0
+  },
+  "anchor_checks": [
+    {
+      "data_sha256_match": true,
+      "est_W1_rel_diff": 0.0,
+      "frozen_est_W1": 0.1273369787765055,
+      "frozen_raw_CRPS": 0.581410551196422,
+      "pass": true,
+      "process": "P-lt",
+      "raw_CRPS_rel_diff": 0.0,
+      "recomputed_est_W1": 0.1273369787765055,
+      "recomputed_raw_CRPS": 0.581410551196422
+    },
+    {
+      "data_sha256_match": true,
+      "est_W1_rel_diff": 1.1496296079110074e-16,
+      "frozen_est_W1": 1.9314447313905625,
+      "frozen_raw_CRPS": 1.0361391369252373,
+      "pass": true,
+      "process": "P-cc",
+      "raw_CRPS_rel_diff": 0.0,
+      "recomputed_est_W1": 1.9314447313905623,
+      "recomputed_raw_CRPS": 1.0361391369252373
+    },
+    {
+      "data_sha256_match": true,
+      "est_W1_rel_diff": 2.5192077131117593e-16,
+      "frozen_est_W1": 0.2203516246093487,
+      "frozen_raw_CRPS": 0.8468850553203395,
+      "pass": true,
+      "process": "P-ht",
+      "raw_CRPS_rel_diff": 0.0,
+      "recomputed_est_W1": 0.22035162460934876,
+      "recomputed_raw_CRPS": 0.8468850553203395
+    },
+    {
+      "data_sha256_match": true,
+      "est_W1_rel_diff": 0.0,
+      "frozen_est_W1": 0.8576409960237199,
+      "frozen_raw_CRPS": 0.7642109940550645,
+      "pass": true,
+      "process": "P-fd",
+      "raw_CRPS_rel_diff": 0.0,
+      "recomputed_est_W1": 0.8576409960237199,
+      "recomputed_raw_CRPS": 0.7642109940550645
+    }
+  ],
+  "anchors_all_pass": true,
+  "cell_seconds": {
+    "max": 0.4801617289776914,
+    "p50": 0.2289460404717829,
+    "p95": 0.3401828151167138
+  },
+  "config_path": "/PATH/TO/WORKSPACE/tsrd/tsrd_lab/configs/b5_dual_grid.yaml",
+  "config_sha256": "e36f6bd2c9b3a9862c9f16f4d9b46cc62e84ad5d33ee6c02bd7bee93008c164b",
+  "created_at_utc": "2026-07-21T09:13:48.660795+00:00",
+  "ext_analysis": {
+    "all_diag_rise_beyond_128": false,
+    "all_ext_cells_have_30_distinct_est_W1": true,
+    "any_est_W1_argmin_moved_beyond_128": true,
+    "any_ext_beats_frozen_free": false,
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed_base": 20260721,
+    "combined_pairs_per_cell": 50,
+    "eval_hash_matches_frozen_all_720": true,
+    "ext_rows": 720,
+    "frozen_summary_cross_check_max_abs_diff": 9.020562075079397e-17,
+    "train_hash_matches_frozen_all_720": true
+  },
+  "ext_analysis_outputs": {
+    "b5_tied_ext_summary.csv": "c299dd7fa064c8f47ae823164a4596bb8046b4e88f42c2bf10a9261023e22471"
+  },
+  "ext_analyzer_sha256": "b61b3c2fc89d351667657a7e82a42312f2e7c51ff001cf3ffb392a405104219b",
+  "frozen_audit_sha256": "2ffd998194e9eafd5074f54f40a2a8421e5bc3d2c336dcd78c34ba00d6216516",
+  "frozen_dir": "/PATH/TO/WORKSPACE/b_experiments/b5",
+  "frozen_risk_sha256": "9820e68d84e23b1a21ed511e82534cf6adf8dfca76168d6f1f7cece7aff9eaed",
+  "git": {
+    "commit": "ebda877a2258a64397cb3ac01824b791d89262a6",
+    "dirty_worktree": true,
+    "git_metadata_available": false,
+    "note": "execution copy has no .git; commit taken from the source checkout"
+  },
+  "max_rss_mb": 498.69140625,
+  "mode": "full",
+  "probability_sum_max_abs_error": 1.3322676295501878e-15,
+  "purpose": "post-hoc robustness extension of the frozen B5 tied diagonal past tied_diagonal_max_B=128; not part of the frozen Tier C registration; frozen artifacts read-only",
+  "rows": {
+    "anchor": 4,
+    "extension": 720
+  },
+  "status": "COMPLETE",
+  "wall_seconds": 33.249764555017464,
+  "workers": 8
+}

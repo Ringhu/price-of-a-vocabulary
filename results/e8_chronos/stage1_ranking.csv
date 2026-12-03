@@ -1,0 +1,14 @@
+arm,V,median_normalized_CRPS,within_arm_rank,frozen_top2,p10_role
+scratch,1024,0.538394,1,true,descriptive
+scratch,4096,0.543211,2,true,descriptive
+scratch,512,0.702761,3,false,descriptive
+scratch,256,1.170326,4,false,descriptive
+original_checkpoint,4096,0.231237,1,true,baseline_arm_singleton
+surgery_finetune,1024,0.231011,1,true,dev_selected
+surgery_finetune,512,0.233762,2,true,dev_selected
+surgery_finetune,4096,0.248860,3,false,p10_baseline_V
+surgery_finetune,256,0.261637,4,false,p10_B_theory
+reset_finetune,256,0.514019,1,true,descriptive
+reset_finetune,512,0.527550,2,true,descriptive
+reset_finetune,1024,0.528707,3,false,descriptive
+reset_finetune,4096,0.549384,4,false,descriptive

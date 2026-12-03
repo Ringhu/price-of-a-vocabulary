@@ -1,0 +1,14 @@
+schema_version: 1
+status: AUTHORIZED_AFTER_VALIDATION_BEFORE_TEST_RESULTS
+authorized_at_utc: '2026-07-14T22:19:34.456990+00:00'
+validation_jobs: 40
+test_jobs: 388
+selection_from_validation: false
+arms_and_V_unchanged:
+  scratch: 1024
+  original_checkpoint: 4096
+  surgery_finetune: 1024
+  reset_finetune: 256
+source_git_hash: 57f2cd50e12d923b602f1962ca51b14216dc59e9
+config_sha256: 9469a150d52c5233f2038087c32c8b2fcbeaa16f17f0f109176c6464261265ce
+cannot_reverse_e8_transfer_verdict: true

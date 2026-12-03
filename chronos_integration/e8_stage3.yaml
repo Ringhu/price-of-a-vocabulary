@@ -1,0 +1,42 @@
+schema_version: 1
+run_id: e8_chronos_v1_stage3
+experiment: e8_chronos_vocabulary_surgery
+signal: P10
+status: preregistered_before_any_stage3_test_result
+frozen_date: '2026-07-15'
+base_config: chronos_integration/e8_preregistered.yaml
+base_config_sha256: 97e542fee1d0cb86fb182813ebb4a83db16acf61290f49f9f67f9b04e30f5ffd
+stage2_amendment: chronos_integration/e8_stage2_amendment.yaml
+stage2_amendment_sha256: d1e654024f90c613347bc985d723e53b69b37b0753d75c7cbaced9d88ab36867
+stage2_dev_results_observed_before_freeze: true
+stage3_test_results_observed_before_freeze: false
+selection_is_mechanical_from_stage2_dev_only: true
+
+selection:
+  metric: median_normalized_CRPS_across_preregistered_domains_after_mean_over_stage2_seeds
+  direction: minimize
+  tie_break: smaller_V
+  winners:
+    scratch: 1024
+    original_checkpoint: 4096
+    surgery_finetune: 1024
+    reset_finetune: 256
+
+stage3:
+  seeds: [5301, 5302, 5303, 5304, 5305]
+  steps: 1200
+  split: test
+  windows_per_domain: all
+  horizon: 1
+  expected_jobs: 20
+
+reporting:
+  status: descriptive_supplement_only
+  aggregate_seed_within_cluster: mean_normalized_CRPS
+  aggregate_clusters: [median, mean]
+  paired_comparison: surgery_winner_vs_original_checkpoint
+  bootstrap_unit: dataset/domain
+  bootstrap_replicates: 10000
+  bootstrap_seed: 918274
+  confidence: 0.95
+  cannot_reverse_stage2_verdict: true

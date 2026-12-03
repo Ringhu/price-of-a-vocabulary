@@ -1,0 +1,22 @@
+schema_version: 1
+run_id: p15_replication_v1
+signal: P15
+status: PREREGISTERED
+preregistered_at_utc: '2026-07-22T01:03:52.341026+00:00'
+source_git_hash: ebda877a2258a64397cb3ac01824b791d89262a6
+protocol_sha256: 0b77854b5396680eb985c0a9dddc4d22c2201c8c3eb9b5614deda3366ba9ef66
+base_config_sha256: a7d2e17aeb4237b4621bf43e3a9a870a3298caa7a76da60f9846e6d2dd51a5eb
+base_runner_sha256: 53b678d3bd20a1253159426b904d8ad51356a582a0c612d4264eb4cfc58af773
+expected_jobs_full: 70
+expected_jobs_min: 50
+available_datasets_at_preregister:
+- ETTh2
+- ETTm1
+- ETTm2
+- exchange_rate
+- electricity
+- weather
+- traffic
+pending_datasets_at_preregister: []
+host: gpu-server
+python: 3.11.12 | packaged by conda-forge | (main, Apr 10 2025, 22:23:25) [GCC 13.3.0]

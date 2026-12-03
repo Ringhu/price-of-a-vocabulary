@@ -1,0 +1,4 @@
+n,continuous_limit_slope,expected,within_tolerance,status
+8192,0.02261886922559589,-1.0,False,structural_check_non_negative_gate
+65536,-0.034480337951157944,-1.0,False,structural_check_non_negative_gate
+524288,0.1323542587126516,-1.0,False,structural_check_non_negative_gate

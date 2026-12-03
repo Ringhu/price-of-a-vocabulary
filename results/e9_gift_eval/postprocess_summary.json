@@ -1,0 +1,133 @@
+{
+  "H1_theory_aligned_subset": {
+    "configurations": 0,
+    "rule": "report separately only when a native prediction_length=1 configuration exists",
+    "status": "UNAVAILABLE_NO_NATIVE_H1_CONFIGURATIONS"
+  },
+  "arm_summary": {
+    "original_checkpoint": {
+      "V": 4096,
+      "mean": 0.4055039808408845,
+      "median": 0.2648779269155776
+    },
+    "reset_finetune": {
+      "V": 256,
+      "mean": 0.47901195361718385,
+      "median": 0.3577496925271941
+    },
+    "scratch": {
+      "V": 1024,
+      "mean": 0.4304806068036395,
+      "median": 0.3475863031593404
+    },
+    "surgery_finetune": {
+      "V": 1024,
+      "mean": 0.45065741337893567,
+      "median": 0.3110547579361264
+    }
+  },
+  "cannot_reverse_e8_transfer_verdict": true,
+  "classification": "COMPLETED_DESCRIPTIVE",
+  "coverage": {
+    "arms_and_V": {
+      "original_checkpoint": 4096,
+      "reset_finetune": 256,
+      "scratch": 1024,
+      "surgery_finetune": 1024
+    },
+    "completed_jobs": 388,
+    "configurations": 97,
+    "error_jobs": 0,
+    "expected_jobs": 388,
+    "official_metrics_reported": [
+      "MSE[mean]",
+      "MSE[0.5]",
+      "MAE[0.5]",
+      "MASE[0.5]",
+      "MAPE[0.5]",
+      "sMAPE[0.5]",
+      "MSIS",
+      "RMSE[mean]",
+      "NRMSE[mean]",
+      "ND[0.5]",
+      "mean_weighted_sum_quantile_loss"
+    ],
+    "primary_metric_finite_and_positive": true
+  },
+  "evidence_sha256": {
+    "arm_summary_audited.csv": "c1ec82c0babdca0ad31711e09efd4a8ed551b0f658f6cf4a8d90e0d9f605a503",
+    "completion.json": "8201eeb7912cc7482226625864dd032ef9c73aa264499053d54db441022a1fbf",
+    "paired_deltas_vs_original.csv": "27d9bec19088d359c20f3229ca835207a13f23281edfa313874687441eeacbc9",
+    "paired_task_bootstrap_median_delta.csv": "66a0ca72e59edc08fcc0286d6a0eb1ce559de7247ad0d93e534f8a525da25f5e",
+    "paired_task_deltas_audited.csv": "eaa83174c4a451f85d7d8653df6b8f8d84e299454c747fca597826a48ba0985b",
+    "test_authorization_manifest.yaml": "d2b254a8aac6fcb3fe9af134fa015e5705c1117573fa69df7de389d8a315d528",
+    "test_metrics.csv": "5b16dca4fc0d153f48ccd425b4ce8b64a4f52316aa48558a3c8ad4144d7f1d16",
+    "test_summary.csv": "6f4a5e3282f106e3275da8d3ad0a20b94ba67d973cd500f82095b1b4d53efc05"
+  },
+  "experiment": "E9_GIFT_EVAL_EXTERNAL_PROTOCOL",
+  "inference": {
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 96281,
+    "bootstrap_unit": "paired GIFT-Eval configuration",
+    "confidence": 0.95,
+    "relative_deltas_vs_original": {
+      "reset_finetune": {
+        "ci95_median_relative_delta_vs_original": [
+          0.12055043927572484,
+          0.6536516844750303
+        ],
+        "configurations": 97,
+        "configurations_better_than_original": 27,
+        "mean_relative_delta_vs_original": 0.7415786774801888,
+        "median_relative_delta_vs_original": 0.2826056700615522
+      },
+      "scratch": {
+        "ci95_median_relative_delta_vs_original": [
+          0.0038873235793695344,
+          0.439946956062498
+        ],
+        "configurations": 97,
+        "configurations_better_than_original": 37,
+        "mean_relative_delta_vs_original": 0.5811717201200632,
+        "median_relative_delta_vs_original": 0.11151103472029326
+      },
+      "surgery_finetune": {
+        "ci95_median_relative_delta_vs_original": [
+          0.017613204158213675,
+          0.23636972886077168
+        ],
+        "configurations": 97,
+        "configurations_better_than_original": 29,
+        "mean_relative_delta_vs_original": 0.2946663240594727,
+        "median_relative_delta_vs_original": 0.11311277150534185
+      }
+    }
+  },
+  "interpretation": "external native-horizon coverage only; no internal mechanism attribution and no reversal of the frozen P10 double-prime verdict",
+  "judgment_eligible": false,
+  "provenance": {
+    "authorization_ordering": "PASS",
+    "authorized_at_utc": "2026-07-14T22:19:34.456990+00:00",
+    "config_sha256": "9469a150d52c5233f2038087c32c8b2fcbeaa16f17f0f109176c6464261265ce",
+    "earliest_test_completion_utc": "2026-07-14T22:21:42.303716+00:00",
+    "gift_eval_code_revision": "6fdb10df9c17411f0aef5ff862afbec23627c12f",
+    "gift_eval_dataset_revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+    "judgment_eligible_values": [
+      false
+    ],
+    "runner_sha256": "921ecbfa0ee81e06c0b3968c373b425eb1775e3179bdba42171e92fb68560a22",
+    "source_git_hashes": [
+      "57f2cd50e12d923b602f1962ca51b14216dc59e9"
+    ]
+  },
+  "runner_summary_validation": {
+    "acceptance_rule": "all three raw paired-delta columns and all three completion medians must be NaN; partial nonfinite output is rejected",
+    "raw_runner_summary_preserved": true,
+    "reason": "the frozen runner assigned dataset-indexed pivot Series into a RangeIndex DataFrame, producing all-NaN aggregate deltas",
+    "reconstruction_source": "test_metrics.csv",
+    "repair_applied": true,
+    "status": "RECONSTRUCTED_FROM_TEST_METRICS_AFTER_RUNNER_INDEX_ALIGNMENT_BUG"
+  },
+  "schema_version": 1,
+  "status": "PASS"
+}

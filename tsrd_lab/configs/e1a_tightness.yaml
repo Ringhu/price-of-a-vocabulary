@@ -1,0 +1,22 @@
+schema_version: 1
+experiment: e1a_tightness
+run_id: e1a_tightness_v1
+status: preregistered
+constants: tsrd_lab/configs/phase0_constants.yaml
+output_dir: results/e1a_tightness
+engine: multinomial_sufficient_iid_pairs
+seeds:
+  start: 0
+  count: 30
+context_distributions: [uniform, zipf_s1]
+constructions: [fixed_quarter, assouad]
+support: [-1.0, 1.0]
+fail_fast: true
+criteria:
+  rho_lower: 0.075
+  rho_upper: 4.0
+  assouad_delta_constant: 0.25
+  family_alpha: 0.05
+  family_size: 900
+  simulation_vs_exact: analytic_mc_tolerance
+grid_from_constants: true

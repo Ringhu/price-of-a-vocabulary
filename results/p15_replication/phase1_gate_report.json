@@ -1,0 +1,15 @@
+{
+  "all_pass": true,
+  "n_jobs": 70,
+  "failed_jobs": [],
+  "scope_datasets": [
+    "ETTh2",
+    "ETTm1",
+    "ETTm2",
+    "electricity",
+    "exchange_rate",
+    "traffic",
+    "weather"
+  ],
+  "checked_at_utc": "2026-07-22T01:58:13.355592+00:00"
+}

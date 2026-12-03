@@ -1,0 +1,11 @@
+# Plotting environment for paper_figs/.  With these versions the occupancy-geometry
+# figure and the evidence-summary figure are pixel-identical to the published ones;
+# with matplotlib 3.9.2 (envs/core.txt) the plotted values are the same but tick
+# placement and label weight differ.
+matplotlib==3.11.2
+numpy==2.5.5
+pandas==3.1.2
+contourpy==1.4.0
+fonttools==4.69.1
+kiwisolver==1.5.1
+pillow==13.0.0

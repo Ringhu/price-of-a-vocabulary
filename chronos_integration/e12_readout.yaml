@@ -1,0 +1,145 @@
+schema_version: 1
+run_id: p13_e12_readout_v1
+experiment: e12_frozen_readout_dualgrid
+signal: P13
+status: preregistered_frozen_before_any_p13_result
+
+base:
+  config_file: e8_preregistered.yaml
+  config_sha256: 97e542fee1d0cb86fb182813ebb4a83db16acf61290f49f9f67f9b04e30f5ffd
+  runner_file: run_e8_chronos.py
+  runner_sha256: 1a18b64181aa218dc0cc245a8cf5902083e55e2dbcb1c5eb5b235938732773b3
+  reused_functions: [read_yaml, sha256, git_hash, utc_now, load_domains, split_indices, evaluation_endpoints]
+  base_files_must_not_be_modified: true
+
+interface:
+  checkpoint: amazon/chronos-t5-tiny
+  backbone: frozen (no gradient ever reaches the backbone)
+  value_range: [-15.0, 15.0]
+  binning: uniform_bins_bucket_center_reconstruction
+  scale_definition: mean_absolute_value_of_original_context_fallback_1.0
+  input_quantization: quantize_dequantize_on_scaled_context_then_original_tokenizer
+  feature: decoder_last_layer_hidden_state_at_decoder_start_position_R256
+  head: linear_logits_W_h_plus_b_over_B_out_uniform_bins_no_special_tokens
+  head_parameter_count_formula: 257_times_B_out
+  target_binning: scaled_target_clipped_to_range_then_bucket_index
+  clip_fraction_must_be_recorded_per_domain: true
+  crps: exact_discrete_O_B_piecewise_constant_cdf
+  crps_audit: matches_O_NB_pairwise_reference_within_1e-8
+  crps_normalization: divide_by_train_domain_mean_absolute_deviation
+  inverse_transform: bucket_centers_times_context_scale_back_to_original_domain
+  mc_sampling: none_deterministic_given_seed
+  head_training_pool: all_train_split_sliding_windows_pooled_over_7_domains
+
+fit:
+  dtype: float64
+  optimizer: LBFGS
+  lbfgs_max_iter: 350
+  lbfgs_history_size: 50
+  lbfgs_tolerance_grad: 1.0e-9
+  lbfgs_tolerance_change: 1.0e-12
+  line_search_fn: strong_wolfe
+  probability_floor: 1.0e-12
+  objective: mean_NLL_of_binned_target_with_probability_floor
+  main_head_init: zeros
+  hyperparameter_source: frozen_E4_e4_output_heads.yaml
+  optimization_note: >-
+    single LBFGS round (max_iter 350) run in per-fit standardized feature
+    coordinates with exact affine map-back to the frozen raw-coordinate
+    interface (identical objective and model class; probe check: mapped-back
+    NLL agrees to 3e-16). The unregularized multinomial NLL has no finite
+    optimum when output buckets are empty, so a gradient-threshold
+    convergence gate is unattainable by construction; the estimator is the
+    fixed-budget LBFGS solution, identical budget across all grid cells.
+    Residual underconvergence penalizes fine B_out cells more than coarse
+    ones, i.e. it is conservative for both P13-a and P13-b.
+
+design:
+  B_out_grid: [16, 32, 64, 128, 256, 512, 1024, 2048, 4096]
+  B_in_grid: [8, 16, 32, 64, 128, 256, 512, 1024, native]
+  n_values_core: [512, 2048, 8192]
+  n_judgment: 8192
+  n_descriptive_optional: [32768]
+  seeds: [7201, 7202, 7203, 7204, 7205, 7206, 7207, 7208, 7209, 7210]
+  subsample_rule: rng_seeded_by_seed_and_n_choice_without_replacement_shared_across_all_grid_cells
+  evaluation_split: test
+  evaluation_windows: all
+  control_arms:
+    marginal:
+      description: unconditional histogram of binned targets on the same subsample
+      grid: {B_in: none, n: 8192, B_out: all, seeds: all}
+      judgment: descriptive_only
+    anchor:
+      description: frozen original lm_head restricted to the 4093 value tokens (special-token mass dropped, renormalized = softmax over value-token logits), native bucket PMF, no fitting
+      grid: {B_in: all, n: none, seeds: none}
+      judgment: descriptive_only
+    rank16:
+      description: low-rank head logits (U V^T) h + b, rank 16, init N(0, 0.02^2) seeded by fit seed, joint LBFGS with main hyperparameters
+      grid: {B_in: native, n: 8192, B_out: all, seeds: all}
+      judgment: descriptive_only
+
+judgment:
+  cluster_hierarchy: dataset/domain
+  n_clusters: 7
+  bootstrap:
+    replicates: 10000
+    seed: 918276
+    confidence: 0.95
+    shared_domain_resample_indices_across_all_contrasts: true
+  gatekeeping: fixed sequence P13a_then_P13b; P13b judgment-eligible only if P13a passes, otherwise descriptive_only
+  p13a:
+    name: fine_output_noninferiority
+    slice: {B_in: native, n: 8192}
+    reference_B_out: 256
+    pairs_B_out: [512, 1024, 2048, 4096]
+    delta_definition: (CRPS_B_minus_CRPS_256)_divided_by_CRPS_256_after_seed_mean_within_domain
+    margin_delta: 0.05
+    margin_anchor: prefixed_domain_practice_tolerance_not_from_literature_not_from_any_project_observation
+    pass_rule: intersection_union_all_four_pair_CI_upper_endpoints_strictly_less_than_plus_margin
+    two_sided_band_report: descriptive_only
+    claim_boundary: noninferiority_of_fine_output_grids; foil is classical parameter-counting overfitting intuition; not a theorem monotonicity corollary
+  p13b:
+    name: input_output_resolution_relative_asymmetry
+    slice: {n: 8192}
+    base_cell: {B_in: 1024, B_out: 1024}
+    input_contrast_cell: {B_in: 64, B_out: 1024}
+    output_contrast_cell: {B_in: 1024, B_out: 64}
+    delta_in: CRPS(64,1024)_minus_CRPS(1024,1024)_absolute
+    delta_out: CRPS(1024,64)_minus_CRPS(1024,1024)_absolute
+    pass_rule: lower_endpoint_of_domain_cluster_bootstrap_CI_of_median_delta_out_minus_delta_in_strictly_greater_than_zero
+    claim_boundary: relative_asymmetry_only; no claim that delta_out positive or delta_in negligible; component signs and CIs are descriptive side reports
+  interpretation: transfer test of Lemma 1-type properties on real frozen features, not a direct theorem test
+  no_cross_experiment_aggregation_with_P12: true
+
+preflight:
+  seed: 7999
+  n: 8192
+  corner_matrix: {B_in: [8, native], B_out: [16, 4096]}
+  results_blind: true
+  gates:
+    features_finite: true
+    feature_rows_match_window_counts: true
+    quantization_boundary_probes_v9_1: range_endpoint_values_must_map_to_extreme_buckets
+    occupied_bucket_range_v9_1: recorded_diagnostic_only
+    grad_inf_norm_mean_nll_v9_1: recorded_diagnostic_only_raw_and_standardized_coordinates
+    pmf_row_sum_max_abs_deviation: 1.0e-8
+    final_nll_finite_and_leq_initial: true
+    single_fit_wallclock_max_seconds: 900
+    anchor_logits_match_model_logits_max_abs: 1.0e-3
+  eta_gate_seconds: 28800
+  eta_formula: fits_total / G_free_gpus * t_max_fit + t_extract_total + 600
+  degradation_order:
+    - drop_n_32768_descriptive_layer
+    - shrink_descriptive_B_in_grid_to: [8, 64, 256, 1024, native]
+    - stop_and_escalate
+  judgment_cells_must_never_be_cut: true
+
+execution:
+  authoritative_host: gpu-server
+  python_env: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  output_root: /PATH/TO/WORKSPACE/e12_readout
+  local_artifact_root: results/e12_readout
+  tmux_session: tsrd-p12p13
+  two_phase:
+    phase1: feature_extraction_plus_head_fitting_plus_weights_plus_engineering_diagnostics_no_crps_codepath
+    phase2: unified_crps_evaluation_only_after_check_phase1_gates_pass

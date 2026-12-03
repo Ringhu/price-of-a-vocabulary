@@ -1,0 +1,165 @@
+schema_version: 1
+run_id: phase5_p20_masking_20260727
+signal: E-P20a
+experiment: P20_dense_output_supervision
+status: preregistered_frozen_before_any_result
+
+base:
+  config_file: e8_preregistered.yaml
+  config_sha256: 97e542fee1d0cb86fb182813ebb4a83db16acf61290f49f9f67f9b04e30f5ffd
+  p18_arch_runner_file: run_p18_arch_decoder.py
+  p18_arch_runner_sha256: 2f0bdc599501fda5b83dd546af07bdd56ff619e6f838acd8b1beb589bb23e3a4
+  p18_arch_protocol_file: p18_arch_decoder.yaml
+  p18_arch_protocol_sha256: 7c6aca4c6fd66a383bc0398affca8d83a999b93ba0584c73e6f6fab1089525da
+  e8_runner_file: run_e8_chronos.py
+  e8_runner_sha256: 1a18b64181aa218dc0cc245a8cf5902083e55e2dbcb1c5eb5b235938732773b3
+  p18_runner_file: run_p18_factorial.py
+  p18_runner_sha256: 78650eaa892801e9e8d4423a357a5e5d0783bafe71a8c09d0cdc71501d240155
+  p18_ext_runner_file: run_p18_ext_factorial.py
+  p18_ext_runner_sha256: dbe4d2dfee40dd17b702337f0e7357b53ddb8e836079f74b1ccba637035d8526
+  p15_runner_file: run_p15_replication.py
+  p15_runner_sha256: 3c374d16df48dd49839d1f2d4fa1659d801a08e1e82dcbb8d7f25b5352f80bc7
+
+architecture:
+  family: scratch_decoder_only_gpt2_shaped
+  huggingface_class: transformers.GPT2LMHeadModel
+  config_class: transformers.GPT2Config
+  n_layer: 4
+  n_head: 4
+  n_embd: 256
+  n_positions: 192
+  activation_function: gelu_new
+  attn_pdrop: 0.1
+  embd_pdrop: 0.1
+  resid_pdrop: 0.1
+  params_expected_range: [3.0e6, 6.0e6]
+
+design:
+  V_in_fixed: 256
+  V_out_grid: [256, 1024, 4096]
+  masks: [last, dense]
+  seeds: [6501, 6502, 6503, 6504, 6505]
+  n_special_tokens: 2
+  steps_must_equal: 1200
+  batch_size_must_equal: 32
+
+data:
+  authoritative_root: /PATH/TO/DATA
+  channel_subsample_rng_seed: 424242
+  channel_subsample_rule: numpy_default_rng_choice_replace_false_then_sorted
+  context_length: 128
+  prediction_length_primary: 1
+  value_range_scaled_R_out: 15.0
+  split:
+    train: 0.6
+    dev: 0.2
+    test: 0.2
+    chronology_preserved: true
+  train_fraction: 1.0
+  datasets:
+    - name: ETTh1
+      phase: main
+      file: ETTh1.csv
+      exclude_columns: [date]
+      channel_policy: use_all
+      n_channels_used: 7
+      domain_columns_all: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+    - name: ETTm1
+      phase: main
+      file: ETTm1.csv
+      exclude_columns: [date]
+      channel_policy: use_all
+      n_channels_used: 7
+      domain_columns_all: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+    - name: traffic
+      phase: main
+      file: traffic.csv
+      exclude_columns: [date]
+      channel_policy: subsample_32_via_default_rng_424242
+      n_channels_used: 32
+      known_sampled_columns_ordered: ["12", "37", "55", "57", "70", "87", "93", "104", "107", "115", "201", "240", "257", "264", "275", "375", "394", "406", "449", "493", "560", "598", "608", "620", "622", "689", "721", "760", "765", "778", "812", "818"]
+    - name: electricity
+      phase: extension
+      file: electricity.csv
+      exclude_columns: []
+      channel_policy: subsample_32_via_default_rng_424242
+      n_channels_used: 32
+      known_sampled_columns_ordered: [col_4, col_13, col_19, col_20, col_26, col_30, col_33, col_37, col_38, col_41, col_71, col_85, col_90, col_97, col_100, col_138, col_141, col_160, col_181, col_198, col_212, col_225, col_231, col_252, col_260, col_280, col_282, col_284, col_297, col_312, col_317, col_318]
+    - name: ETTh2
+      phase: extension
+      file: ETTh2.csv
+      exclude_columns: [date]
+      channel_policy: use_all
+      n_channels_used: 7
+      domain_columns_all: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+    - name: ETTm2
+      phase: extension
+      file: ETTm2.csv
+      exclude_columns: [date]
+      channel_policy: use_all
+      n_channels_used: 7
+      domain_columns_all: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+    - name: weather
+      phase: extension
+      file: weather.csv
+      exclude_columns: [date]
+      channel_policy: use_all_non_date_columns
+      n_channels_used: 21
+    - name: exchange_rate
+      phase: extension
+      file: exchange_rate.csv
+      exclude_columns: []
+      channel_policy: use_all
+      n_channels_used: 8
+      domain_columns_all: [col_0, col_1, col_2, col_3, col_4, col_5, col_6, col_7]
+
+training:
+  optimizer: AdamW
+  learning_rate: 5.0e-4
+  weight_decay: 0.01
+  batch_size: 32
+  steps: 1200
+  gradient_clip_norm: 1.0
+  loss_reduction: single_mean_over_all_valid_targets
+  logits_columns_allowed: output_segment_plus_EOS
+
+evaluation:
+  split_used_for_metrics: test
+  eval_windows_per_channel: 1000
+  forecast_samples: 20
+  eval_sampling_seed_rule: 700000_plus_training_seed
+  CRPS_normalization: divide_by_train_domain_mean_absolute_deviation
+
+summarization:
+  per_channel_seed_aggregation: mean
+  per_cell_channel_aggregation: median
+  bootstrap:
+    unit: paired_channel_cluster
+    replicates: 10000
+    seed: 918281
+    confidence: 0.95
+  E_P20a:
+    statistic: deltaS_dense_minus_last
+    confirmed_if: ci95_high_lt_0
+    significant_reverse_if: ci95_low_gt_0
+    batch_confirmed_if: at_least_2_of_3_main_confirmed_and_zero_significant_reverse
+  last_consistency:
+    reference: /PATH/TO/WORKSPACE/p18_arch_decoder/p18arch_per_cell_summary.csv
+    V_in: 256
+    median_absolute_relative_difference_pause_threshold: 0.05
+
+execution:
+  authoritative_host: gpu-server
+  python_env: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  code_root: /PATH/TO/WORKSPACE/code_p20_masking
+  output_root: /PATH/TO/WORKSPACE/p20_masking
+  local_artifact_root: results/p20_masking
+  tmux_session: p20
+  gpu_pool: [0, 3, 4, 5, 6, 7]
+  num_shards: 6
+  max_job_wallclock_seconds: 2400
+  retry_limit_per_error: 1
+  stop_batch_error_fraction_gt: 0.05
+  extension_start_deadline_hours: 10
+  main_jobs: 90
+  extension_jobs: 150

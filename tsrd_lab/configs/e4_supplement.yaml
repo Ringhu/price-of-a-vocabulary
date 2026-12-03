@@ -1,0 +1,101 @@
+schema_version: 1
+run_id: e4_supplement_v1
+experiment: e4_output_head_class_c_and_misspecification
+signal: P8
+status: preregistered_frozen_before_any_e4_supplement_result
+classification: DESCRIPTIVE_SUPPLEMENT_ONLY
+frozen_date: '2026-07-15'
+cannot_reverse_minimal_P8_verdict: true
+
+legacy_disclosure:
+  minimal_A_B_results_observed: true
+  minimal_result: NOT_CONFIRMED
+  class_c_or_misspecification_results_observed_before_freeze: false
+
+common:
+  representation: one_hot_context_id
+  train_only_head: true
+  B_out: [8, 16, 32, 64, 128]
+  n_pairs: 8192
+  output_support_std: 4.0
+  seeds: [4201, 4202, 4203]
+  losses: [nll, discrete_crps]
+  dtype: float64
+  probability_floor: 1.0e-12
+
+class_c_realizable:
+  role: descriptive
+  truth_family: fixed_rank_log_density
+  basis_families: [fourier, cubic_bspline]
+  coefficient_rank: 4
+  n_contexts: 32
+  context_coefficient_curve: deterministic_smooth_rank4
+  floor_w1: 0.0
+
+misspecification:
+  role: descriptive_external_validity
+  processes:
+    - name: AR1
+      phi: [0.6]
+      sigma: 1.0
+      B_in: 8
+      oracle: analytic_token_transition_ar1_gauss_legendre
+      oracle_quadrature_order: 256
+    - name: AR2
+      phi: [0.4, 0.2]
+      sigma: 1.0
+      B_in: 4
+      oracle: analytic_token_transition_ar2_cdf_grid
+      oracle_cdf_maxpts: 100000
+      oracle_cdf_abseps: 1.0e-6
+      oracle_cdf_releps: 1.0e-6
+      oracle_cdf_chunk_size: 5000
+  heads:
+    A: saturated_categorical
+    B1: proportional_odds_shared_thresholds
+    C_fourier: fixed_rank_log_density_fourier
+    C_bspline: fixed_rank_log_density_cubic_bspline
+  floor:
+    definition: per_head_and_loss_population_optimum
+    computation: fit_to_analytic_transition_with_context_weights
+    optimizer_restarts: 3
+    optimizer_seeds: [9401, 9402, 9403]
+    convergence_tolerance: 1.0e-8
+  estimation_error: fitted_W1_minus_population_floor_W1
+
+fit:
+  optimizer: LBFGS
+  max_iter: 350
+  history_size: 50
+  tolerance_grad: 1.0e-9
+  tolerance_change: 1.0e-12
+  line_search: strong_wolfe
+  sample_fit_restarts: 1
+
+parameter_regimes:
+  executed: [native]
+  parameter_count_table_required: true
+  fixed_total_parameter_budget:
+    status: not_executed_for_head_only_one_hot_supplement
+    reason: padding_unused_parameters_would_not_change_the_estimator
+  fixed_output_statistical_dimension:
+    status: not_applicable_to_saturated_A_without_changing_its_head_class
+  strong_claim_allowed: false
+
+bootstrap:
+  unit: seed
+  replicates: 5000
+  seed: 84274
+  confidence: 0.95
+
+reporting:
+  fit_exponent: ols_log_mean_estimation_error_on_log_B_out
+  report_parameter_count: true
+  report_calibration: randomized_PIT_and_interval_coverage
+  no_binary_success_threshold: true
+  interpretation: descriptive_only_cannot_reverse_P8
+
+execution:
+  authoritative_host: gpu-server
+  authoritative_python_env: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  output_root: /PATH/TO/WORKSPACE/e4_supplement_v1

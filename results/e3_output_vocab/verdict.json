@@ -1,0 +1,35 @@
+{
+  "Q_max_observed_mean": 0.27320223278011974,
+  "Q_threshold": 4.001,
+  "classification": "PASS",
+  "completed": true,
+  "continuous_limit": "STRUCTURAL_CHECK_REPORTED",
+  "continuous_limit_slopes": [
+    {
+      "continuous_limit_slope": 0.02261886922559589,
+      "expected": -1.0,
+      "n": 8192,
+      "status": "structural_check_non_negative_gate",
+      "within_tolerance": false
+    },
+    {
+      "continuous_limit_slope": -0.034480337951157944,
+      "expected": -1.0,
+      "n": 65536,
+      "status": "structural_check_non_negative_gate",
+      "within_tolerance": false
+    },
+    {
+      "continuous_limit_slope": 0.1323542587126516,
+      "expected": -1.0,
+      "n": 524288,
+      "status": "structural_check_non_negative_gate",
+      "within_tolerance": false
+    }
+  ],
+  "experiment": "E-3''/P7'''",
+  "failed_points": 0,
+  "failure_diagnostics": null,
+  "negative_gate_required": false,
+  "passed": true
+}

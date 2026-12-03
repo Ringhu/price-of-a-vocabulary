@@ -1,0 +1,8 @@
+# TimesFM arm of the external-model input-tolerance experiment (Python 3.11.15).
+# Kept in its own environment because its dependency stack conflicts with envs/neural.txt.
+--extra-index-url https://download.pytorch.org/whl/cu121
+timesfm==1.3.0
+torch==2.4.1+cu121
+numpy==2.4.6
+pandas==2.3.3
+PyYAML==6.0.3

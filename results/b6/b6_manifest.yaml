@@ -1,0 +1,539 @@
+actual_rows:
+  b6_real_psi.csv: 822616
+  b6_real_risk_offset.csv: 26536
+  b6_real_selector.csv: 16585
+  b6_synth.csv: 6480
+analysis:
+  actual_rows:
+    b6_real_psi.csv: 822616
+    b6_real_risk_offset.csv: 26536
+    b6_real_selector.csv: 16585
+    b6_synth.csv: 6480
+  zero_error_rows: true
+  pair_indices_shared_random_blocked: true
+  random_30_assignment_hashes_unique: true
+  test_set_hash_shared_across_q_scheme_B: true
+  pair_count_accounting_present: true
+  probability_sum_max_abs_error: 1.3322676295501878e-15
+  finite_nonnegative_metrics: true
+  followup_trigger: false
+  bug_audit_ratio_outside_0.5_2: false
+analysis_outputs:
+  b6_series_gate_values.csv: 313f6d64eccf40c91e06f60e78085c1c60baaa9c8fc821afbfc49dc298d496ac
+  b6_gate_summary.csv: e0266de815581f49a6bc70528ad98da6ef8cf455adefdafa9d6b5d7c43241a84
+  b6_dataset_summary.csv: f738d1b93091bb2376f7eb2e3315f053f3f03819f6eac046d4d38679dfa6e97c
+  b6_series_sensitivity.csv: 69c0489404c26fe4a44ccacc27e28ba6b7e5e897cb0cd4a208ed968c0e8ab3a4
+  b6_synth_summary.csv: 77f6e4c17edcc6a1e8b47686a658b5700f9d834606e3a56bab8bf163802f0bce
+commit: ebda877a2258a64397cb3ac01824b791d89262a6
+created_at_utc: '2026-07-19T08:49:35.947314+00:00'
+dataset_evidence:
+  ETTh1:
+    columns:
+    - HUFL
+    - HULL
+    - MUFL
+    - MULL
+    - LUFL
+    - LULL
+    - OT
+    path: /PATH/TO/LTSF_DATA/ETTh1.csv
+    sha256: f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066
+  Electricity:
+    columns:
+    - '297'
+    - '147'
+    - '131'
+    - '24'
+    - '249'
+    - '307'
+    - '191'
+    - '219'
+    - '85'
+    - '141'
+    - '111'
+    - '319'
+    - '119'
+    - '21'
+    - '225'
+    - '148'
+    - '146'
+    - '312'
+    - '56'
+    - '243'
+    - '169'
+    - '246'
+    - '51'
+    - '194'
+    - '271'
+    - '284'
+    - '120'
+    - '28'
+    - '237'
+    - '273'
+    - '196'
+    - '179'
+    - '208'
+    - '136'
+    - '276'
+    - '205'
+    - '19'
+    - '216'
+    - '133'
+    - '264'
+    - '163'
+    - '68'
+    - '23'
+    - '231'
+    - '211'
+    - '53'
+    - '108'
+    - '37'
+    - '26'
+    - '255'
+    path: /PATH/TO/LTSF_DATA/electricity.csv
+    sha256: 7e45845d54c5219bad0ae6bc1b5316cf8ff9cead5d33fa998a5a51c2e4a497ad
+  Traffic:
+    columns:
+    - '337'
+    - '425'
+    - '374'
+    - '72'
+    - '670'
+    - '832'
+    - '539'
+    - '598'
+    - '235'
+    - '382'
+    - '303'
+    - '583'
+    - '353'
+    - '58'
+    - '650'
+    - '433'
+    - '416'
+    - '647'
+    - '165'
+    - '697'
+    - '469'
+    - '691'
+    - '140'
+    - '571'
+    - '752'
+    - '768'
+    - '358'
+    - '844'
+    - '702'
+    - '774'
+    - '538'
+    - '533'
+    - '606'
+    - '379'
+    - '803'
+    - '593'
+    - '54'
+    - '628'
+    - '373'
+    - '728'
+    - '458'
+    - '191'
+    - '70'
+    - '654'
+    - '630'
+    - '152'
+    - '309'
+    - '106'
+    - '77'
+    - '703'
+    path: /PATH/TO/LTSF_DATA/traffic.csv
+    sha256: cb06463d56fa17d87f47027cd9389ceae82a69eddee51cdb61480e120dab0b16
+dirty_worktree: true
+environment:
+  executable: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  host: gpu-server
+  numpy: 2.3.5
+  pandas: 2.2.3
+  platform: Linux-3.10.0-1160.119.1.el7.x86_64-x86_64-with-glibc2.29
+  python: 3.11.12 | packaged by conda-forge | (main, Apr 10 2025, 22:23:25) [GCC 13.3.0]
+  scipy: 1.15.3
+expected_rows:
+  b6_real_psi.csv: 822616
+  b6_real_risk_offset.csv: 26536
+  b6_real_selector.csv: 16585
+  b6_synth.csv: 6480
+full_wall_seconds: 222.18211061500187
+git_metadata_available: false
+mode: full
+note: execution copy has no .git; commit taken from the source checkout
+pair_index_audit:
+  all_random_30_assignment_seeds_unique: true
+  random_blocked_pair_indices_elementwise_identical: true
+probability_sum_max_abs_error: 1.3322676295501878e-15
+registered_config:
+  classification: descriptive_only
+  cross_fit:
+    aggregation: held_pair_count_weighted_across_folds
+    blocked:
+      assignment: chronological_indices_numpy_array_split_5
+      deterministic_single_value: true
+    empty_fold: explicit_error_row
+    fold_formula: sum_z_(held_count_z/m_hold)/sqrt(train_count_z+1)
+    folds: 5
+    random:
+      assignment: permutation_then_numpy_array_split_5
+      fold_seeds:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      - 9
+      - 10
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+      - 16
+      - 17
+      - 18
+      - 19
+      - 20
+      - 21
+      - 22
+      - 23
+      - 24
+      - 25
+      - 26
+      - 27
+      - 28
+      - 29
+      seed_sequence_entropy:
+      - 20260717
+      - fold_seed
+      - q
+      - offset
+    same_complement_fitted_mapping_encodes_train_and_held_contexts: true
+    tokenizer_fit_values: complement_context_values_only
+  date: '2026-07-17'
+  execution:
+    host: gpu-server
+    output_root: /PATH/TO/WORKSPACE/b_experiments/b6
+    python: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+    workers: 8
+  expected_rows:
+    b6_exact_full_task_count_for_eta: 872217
+    b6_real_psi.csv: 822616
+    b6_real_risk_offset.csv: 26536
+    b6_real_selector.csv: 16585
+    b6_synth.csv: 6480
+  inference:
+    bootstrap_replicates: 10000
+    bootstrap_seed: 20260717
+    bug_audit_ratio_high: 2.0
+    bug_audit_ratio_low: 0.5
+    confidence: 0.95
+    dataset_cluster_ci: exploratory
+    gate:
+      G1: median_psi_ratio_at_least_1.25_and_ci_low_above_1
+      G2: median_log2_B_shift_at_least_1_and_ci_low_above_0
+      G3: median_regret_gap_above_0_and_ci_low_above_0
+      q: 1
+      followup_trigger: G1_G2_G3_all_true_in_at_least_2_of_3_datasets
+    per_dataset: true
+    unit: series
+  pair_construction:
+    all_offsets_averaged: true
+    horizon: one_step
+    order: construct_all_one_step_pairs_then_select_indices_by_offset_mod_q
+    pair_indices_shared_elementwise_across_random_and_blocked: true
+    predicting_t_plus_q_forbidden: true
+  real_domain:
+    B:
+    - 8
+    - 16
+    - 32
+    - 64
+    - 128
+    - 256
+    - 512
+    - 1024
+    context_order: 1
+    datasets:
+      ETTh1: 7
+      Electricity: 50
+      Traffic: 50
+    datasets_spec:
+    - columns: all_7_non_date_columns
+      name: ETTh1
+      path: /PATH/TO/LTSF_DATA/ETTh1.csv
+      sha256: f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066
+    - columns: sample_50_without_replacement_seed_42
+      name: Electricity
+      path: /PATH/TO/LTSF_DATA/electricity.csv
+      sha256: 7e45845d54c5219bad0ae6bc1b5316cf8ff9cead5d33fa998a5a51c2e4a497ad
+    - columns: sample_50_without_replacement_seed_42
+      name: Traffic
+      path: /PATH/TO/LTSF_DATA/traffic.csv
+      sha256: cb06463d56fa17d87f47027cd9389ceae82a69eddee51cdb61480e120dab0b16
+    estimator:
+      existing_CountEstimator_forbidden: true
+      formula: (N_zj + 1/B) / (N_z + 1)
+      kind: experiment_local_sparse_total_pseudocount_one
+    metric: raw_CRPS
+    n_series: 107
+    outer_test_targets: 512
+    outer_train_fraction: 0.8
+    q:
+    - 1
+    - 2
+    - 4
+    - 8
+    - 16
+    selector:
+      c: 0.1
+      formula: D_hat_out_plus_c_times_R_times_Psi_hat
+      tie_break: smallest_B
+    series_selection_seed: 42
+    tokenizer: tied_uniform_training_context_mean_absolute_scale_tail_probability_1_over_B
+  risk:
+    D_hat_out: mean_absolute_training_target_quantization_error_under_same_mapping
+    crps:
+      algorithm: ordered_support_O_NB
+      equivalence_tolerance: 1.0e-08
+    oracle: minimum_q_offset_mean_CRPS_ties_choose_smaller_B
+    oracle_increment_reference_q: 1
+    probability_sum_max_abs_error: 1.0e-08
+    q_risk: mean_over_all_offsets
+    regret: (CRPS_selected-CRPS_q_oracle)/CRPS_q_oracle
+    same_mapping_encodes_context_and_target: true
+    test_set: one_frozen_set_of_512_one_step_targets_per_series_shared_across_q_scheme_and_B
+    tokenizer_fit_values: all_offset_training_context_values
+  run_id: b6_fold_sensitivity_20260717
+  schema_version: 1
+  smoke:
+    B: 1024
+    dataset: Traffic
+    offset: 0
+    q: 1
+    random_fold_seeds:
+    - 0
+    - 1
+    series: longest
+  status: frozen
+  synthetic_audit:
+    B:
+    - 8
+    - 16
+    - 32
+    - 64
+    - 128
+    - 256
+    n:
+    - 8000
+    - 32000
+    percentile_ci: 0.95
+    population_generation: exact_stationary_gaussian_joint
+    population_pairs: 1048576
+    population_psi: exact_binomial_plugin_matched_pair_count
+    processes:
+    - context_order: 2
+      kind: ar1
+      name: ar1_phi_0.6
+      phi: 0.6
+    - context_order: 2
+      kind: ar1
+      name: ar1_phi_0.98
+      phi: 0.98
+    seeds:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 25
+    - 26
+    - 27
+    - 28
+    - 29
+    thinning_offset: 0
+    variants:
+    - kind: random
+      name: random_q1
+      q: 1
+    - kind: blocked
+      name: blocked_q1
+      q: 1
+    - kind: random
+      name: random_q2
+      q: 2
+    - kind: random
+      name: random_q4
+      q: 4
+    - kind: random
+      name: random_q8
+      q: 8
+    - kind: population
+      name: population_q1
+      q: 1
+    - kind: population
+      name: population_q2
+      q: 2
+    - kind: population
+      name: population_q4
+      q: 4
+    - kind: population
+      name: population_q8
+      q: 8
+run_id: b6_fold_sensitivity_20260717
+schema_version: 1
+sha256:
+  analyzer: 1aa5086d22beb7bd5f3c8f489995966df125cb9cb892f3d7250d54a7f7cdb824
+  config: 033991bef30e42b0e7dcc62256b0d8e6109461bf4df8dcff1389804903f54b10
+  runner: 9f414d241a537746f6e254324d5f15bac5e5bdc3dc95d7535eed235bcb291592
+smoke:
+  created_at_utc: '2026-07-17T08:29:16.964853+00:00'
+  eta_serial_seconds_p95_times_exact_tasks: 29943.424881865918
+  eta_wall_seconds_at_workers: 3742.9281102332397
+  exact_full_task_count: 872217
+  max_rss_mb: 347.8984375
+  n_timed_tasks: 4
+  status: COMPLETE
+  task_seconds:
+    p50: 0.016602322488324717
+    p95: 0.03433024680998641
+  wall_seconds: 0.15844151802593842
+  workers: 8
+status: COMPLETE
+test_set_hashes:
+  ETTh1/HUFL: 3fb151c183f01691549b5ad277432021335825a114c1b622fd39881468eb8263
+  ETTh1/HULL: 19632e76783a11013f505c2224f9ecbf824fc791733b12380cf0684276fbb78c
+  ETTh1/LUFL: 9e6e3c5664bc1116fb6c63f444d900ab4844426ca4eb70f25c82444eb425d554
+  ETTh1/LULL: b416435e1546dde9d1fabd4325a3ffb5d947b74baff4408a9f400c65bb64d8e1
+  ETTh1/MUFL: e26c4b806f9996d15489222ecd3b55c416831983292213d195d6a3fd7d112cfe
+  ETTh1/MULL: c7d1f7036370cd9764aeca2b6e411668edad07d4007f515f2621c72f3a9eec1f
+  ETTh1/OT: 8a9bf728d526a33b445b2ed399f6c77fd65ba41f729ab9d69ae26cc233dc6432
+  Electricity/108: 327b3de3bbb98c0f6cad065548a1bfbfaa65e1fa60b6946d180aac876b8e4d5f
+  Electricity/111: 987d9e954d6daa056f112e9cc2f3faf70abad9773e6ca44a76dc54663bedb0db
+  Electricity/119: 37f313f0689a11980a44aa564b5ebccd0ade17c23ef17b127924776ec88b1b4a
+  Electricity/120: 3d5e81a48bbef4c7d46d8d6b524ca79ef4672eaf4076ba99d9c5410640a62804
+  Electricity/131: c625cdb02b68d50e4c3b0acb907cfaed2abbc5805f6abe53bcd6da987c736b24
+  Electricity/133: 535aadf5431dba98b166839e5182a809facfa89ee91582d1ded22b618a97f1b6
+  Electricity/136: 8d257ca5aa68260465b15b919ce82289c789cd05268c8c4bc64737ebdda31375
+  Electricity/141: 4ccb1c14f6ffe76a72bd3aa032d8007df0a5a145b408f639d59a7c3aadff97db
+  Electricity/146: 29de0ff7a962c0744c7546be1b56f271573e6dc7878feea4f5eec902e7d7851b
+  Electricity/147: 8f1370ed2ae4c0f85114b0591898377e4ad3a3cc5c37dbb46a6bbe4defd56c02
+  Electricity/148: 3fff3f64fe2d5cbff1ee0c5a1e751e16b4cdb3630c5d36834fd0dcc8c188bf3f
+  Electricity/163: bd9f1a8678286da121a043947885ef958a96e7b08143edee244e8af3b2db8568
+  Electricity/169: bb9b393301904d53b8d687dd5d94d66c90aa48446607c4e43cfa81ac3372872b
+  Electricity/179: 5441fcee8835fd215f01b8fece74df621f493d0660d34d3aa43eacdba5d13242
+  Electricity/19: 7d11b8bdacec82da5aa83614e54aa045a1447c3aa6f2ae96903d057752bc6891
+  Electricity/191: c1d61977e472f5b173d88f52085e50b962401603f14c10cc66e0a570978205f0
+  Electricity/194: 0c2e0da38cf2a02cce1fa07fe817e229e1a14fe23794a650faf75b04d87c21c9
+  Electricity/196: 56e39e92bdad81630697c7a1a2e347b7c0ed12fec7243dfa9f30c84e5e560bd2
+  Electricity/205: f56408d4c10e15630064332dfcbeb1d3b3f02308f06154f84dda4ac97b2b1b4b
+  Electricity/208: 6a6f2290458c7edb67fc01c9d6b79d96c83403955dc80c49bfed7b575482a297
+  Electricity/21: 4b37193abed1c4f7f3b4b7e71d5cef3b9a6f373707ed32b2d794483edb9e0567
+  Electricity/211: 52ed47e38d23761b2895785a8168d5887d24ef476f60c708f3fe9ece6a66bc4e
+  Electricity/216: cc83b2d3a8fa4c67d5dbe9d5a03b0c455adc9b9b910b6e021b902ec76425f860
+  Electricity/219: c0e8678d54f7db73a659d6e34b2f57e423048672c1b1fc58b084a3431f0d9b56
+  Electricity/225: 7131cbefa8a8eaf06a3bab92925fe32c7167cd1635e3876bea6278c2d2f1d618
+  Electricity/23: b770cb4307d29b474a06bfd1d57b29419822c25f3e2895849710e2b13d8a4d3d
+  Electricity/231: 579a819439f3e6a0a18eacbe23860ed1aa2ac6353a34d1ab9d0f0a5f6a598353
+  Electricity/237: b438b63a80ab7485a2caa3055ea933ea0d515e84ee036c8e655e0548cc21138f
+  Electricity/24: 3be42c06aedada25dc9165a77cf25def44603d3aebaca735b39a269096054c4d
+  Electricity/243: 73d13a39d3e6bbe6d320aaebb601dbcd73abaf33eba404b4da710817ea3d7b57
+  Electricity/246: 5854b906ee9ee87a1f3b9a2cee1c9c6b46d763e9a8d8dff4e0846ab5494b36df
+  Electricity/249: d1ff13a94ab03584b0ede2942c868b2f7e082c7c7a170ad9f604d3047fdae927
+  Electricity/255: 7db412f6d7e8fcd83889ca819919a09f3d1f9a981ddb361b208934a27204a84b
+  Electricity/26: f2d104eefdc39ea4be8ff6ca554ab570c5f08d7d09ebee1db6efe984f40e275a
+  Electricity/264: 59ea11ab795f307b4811aad7f35b74436fe6b189bd3f8025987ae5d677ef22e3
+  Electricity/271: 926a5d2a27e88d5c32be965dbdc51bbea593c45861232c4c85022c31c8dc655f
+  Electricity/273: f5435e4dd2e7fa20180def6f940ef49ea86568f77b64f606e3fd10d3bc314807
+  Electricity/276: ffcc13feffc2f8da0878e32440a7a6b5201124cf17a52ae8fad863b681d254cc
+  Electricity/28: 9817067467aa5b1a6e31434c94915978a0d798df01f77be371426acede8cd9a1
+  Electricity/284: 9470c58553c52cb944c09f696595e5f1c023e1e4dd82e1e9247e6310cf9a32c8
+  Electricity/297: 73ee64260b00bdffcdb6d53fd64674ded64de0828bfada815f30ce421e69f996
+  Electricity/307: d59b88a91fc93b034ceac986fe92f0f84b4dead9ae485ac3bf5159c05e3d64af
+  Electricity/312: 6ff4a59b4c8b8aad57961fe7896c59a819ce73bc3671a4c0835751c0f07fd7ec
+  Electricity/319: ccad75b0c1ab724274617173eeef7e6a2130bc246e25e556188e3455a24b041f
+  Electricity/37: 6aece0ebd4e0d6b40c99d757deed8e62e0025ef6eb704bb6807143afe4058d2f
+  Electricity/51: 1d04c7382be5e93c92c455385850cbb1948a220c48876b2f634e469199c1a360
+  Electricity/53: c7dea2fa036fd909d35b4c0794435e4ee739ab6a0270c3700b414b5272598923
+  Electricity/56: 8f055596273ff2e161273c27112af930df286e030141d0fc79b29bff92e5b1a2
+  Electricity/68: a6d19fd665f3903784f64952c0168259cf29435c7225a54ff4f438199014dbe3
+  Electricity/85: d7e15bab382b1e0c44d30a881e71920fd27fbf01d9a0aa62cec386e3e59b2260
+  Traffic/106: 61d2ceb3fe770de8fbba2388c476c24378f6b5d0bc2f25c98c7baac251e8403e
+  Traffic/140: 78e787eddd3456e03fd2db8a07f8bec538c007d7448d83a25057eb6299917c90
+  Traffic/152: 78ceca43c5475cae272acb946d9151c59c841d1c0c8fc59dd44eb1c1e6a0ce04
+  Traffic/165: 73165dbf5c60db7c8cfa90e141c8bf891abaaa42a62c35666a1c00b442b64d97
+  Traffic/191: 4ce0b86dd52b4a9f0ea917b81c4b3f07a12868fc6480ad3dc0eb07363090d802
+  Traffic/235: 12294993d9150a5851603c241ded16cd29064ed0354bfd2d808f1200adfe4300
+  Traffic/303: c05eef5264a460ddb691b5dbe8eff07511a355b5ffb82bec91867309441fb06a
+  Traffic/309: 189632b951db3cc245b29352edbeb09d1ff1365faca124b4fa7eda5f270460a2
+  Traffic/337: 9ffef3e5aa10c2254abf6915cd6f4812acfaa0fc8723f91f107c613eaf6a4536
+  Traffic/353: c5acc11931b528c242344a5d4de340a39c0377cde236430528164fd5658ace96
+  Traffic/358: 4583407636328e540546179fe70fadac492b829dcc3d88950a181003b298fe1a
+  Traffic/373: dbe220053b61c4d0d14b988466bd8c91c0426d8d8db06b00e9e6d99a553b1f0b
+  Traffic/374: a45c71e03dfd4326182a15aa5bc7bcb66baccc9ce29c0d61c409a7862316f895
+  Traffic/379: 6d8ea755d8e3fe8be6f1068b2b11b46f2b7e1298648356b5ed3ca1ffd382bc4e
+  Traffic/382: ea6d69ed6d6d364928bcc1a3fce4abe030d941e8caadfab7c38314b8b81e0ef8
+  Traffic/416: baff90e6891441107bb702e735d01fec24963681df75d34376d8bfc5c9b88804
+  Traffic/425: a4018ccfe8186f10df75151be1cc83b365d93cce5a33c237c8afb26abd8a661d
+  Traffic/433: c5249bda4ff3cfb1054bc9b5a62a7a38ea654bd47618e5866231f8995bba7654
+  Traffic/458: b299ebfe2342f676a5e0150a5fe858b77a8b087a3f11fce492f64118976a32f4
+  Traffic/469: 8546e0fdc833a1d241b742a2e3be4df47b318247ab34e41c648aff0d4c531292
+  Traffic/533: a5c234ca84516b8428f2f26203fa5b57d470ef1415cf48d079e0ad3680240290
+  Traffic/538: dfca2e85e2ccc03cc25dd791e02e9ca778161925761d28d3ef30659ea36f4775
+  Traffic/539: fe113a024db393b34303687e44a29ff85c6c73d04af10521293df9f00124b4c7
+  Traffic/54: c69f3a2f7b064147824dfbb8840628feb010add53562539a70e8cb4fef57d347
+  Traffic/571: ac50fc5d7674536097d3b36717c276da356de8ee9d77d5188ad2d49393273f00
+  Traffic/58: 4d7cbb681740a8376859f36217c043f3182d60dff26b6ef849cf6c8e87b1f8f2
+  Traffic/583: 589e4150e418fe7d61b8db4d8cf991e53e8c0aefb62466eb4b89c1841e1b0f45
+  Traffic/593: 18984b56f74408575a501247aee08eaef79d4197113a4b1ca9e987853474a10f
+  Traffic/598: 53005d01d0eb95b10d2084fe8930de79883376ca6c93cf48b935954e26262011
+  Traffic/606: 07d2d96d608be2b50ffe53d4bb6b33db8e0a9644950b356b8232c69be707ca2d
+  Traffic/628: df5c5c155d7b499eee98743845f2bdc2037bf9b33720036dd194968275a44d77
+  Traffic/630: a07da78b8de4d41b73990b91117db195b423248097f964323a91043e49eb5631
+  Traffic/647: 2cececbb56196a3511db5001570a55a04d61899cdf673642a145e871a62d4bfe
+  Traffic/650: 87acf6d45c3c19363dab20f18fa60ce6f76f6a6fedd0ed6e066f3e4ad5ec88ed
+  Traffic/654: 8be7d11a4f1e0be75bd1f18a4ea20ede9c64660cd8e91bc4a37880cd7cf73509
+  Traffic/670: 6df0438cbf6d0a0821afef1f99c4f9c153a5d3287b79a7e7c80d90d8c4bbb640
+  Traffic/691: a64fed92537ec79caa85d41339bdd82695c895e4291f57ca5d8e8c0c63c32059
+  Traffic/697: e24570efb347858c71e1886a5f2350e155e15e8febc79f46eb92c2a661551f0d
+  Traffic/70: b56ae8e160cf82339ba136ae81549c74a482b96b57f1f5b1db9982716eb9b1d1
+  Traffic/702: 8c72cc7985e742b632c43d4b2341aec4e5e9f66e7cef1d9edb737f32c2502be9
+  Traffic/703: 3f2732f40d733d53aeb223eb2b1539e074b8f2c43595528f0a916c70a28a2b82
+  Traffic/72: dc2e6f1549197a268bf42116fec1f91eb5be3bef7730eabdc3318713b4084f0c
+  Traffic/728: 2cffbb319629d9c785deb95cb3add7af393d313ea2e86622240ff0722b9f2f4c
+  Traffic/752: 38bd4c7308d5f051343c24430d568fe2278f5f9a5ffd8c91cfb86b8e0a17949b
+  Traffic/768: 890a36e892959f6cd2285358f2e2b2736463c39a343ebd64705a7ff370ae658c
+  Traffic/77: a9e60f35ded6bfff019419a2e11c1a81ebc1bab5d1ccced6a6e8adb15c511474
+  Traffic/774: 2f9411336a9468ed5e62b6e5ae9178ad561a3385559e5112d7a2b579013ca434
+  Traffic/803: 6a9a33958809471fd5df7320fa7c83b935e105bd3caab16e0f9f54512d54f3cb
+  Traffic/832: 59f287365ae439709c40d94244543b65707557a20e3dc06a1c2a99caf3a81a38
+  Traffic/844: 9c21ec0eb00faae492ab6416a885c594705fd3bfe28a0df3f47c0437d6fd2f00
+workers: 8

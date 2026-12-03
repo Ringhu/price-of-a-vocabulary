@@ -1,0 +1,120 @@
+{
+  "signal": "P15",
+  "experiment": "p15_small_vocab_multidataset_replication",
+  "judgment_scope": "per_dataset_independent",
+  "V_star": 1024,
+  "baseline_V": 4096,
+  "seeds": [
+    6301,
+    6302,
+    6303,
+    6304,
+    6305
+  ],
+  "family": "scratch",
+  "n_datasets_targeted": 7,
+  "n_datasets_adjudicated": 7,
+  "n_datasets_confirmed": 4,
+  "n_datasets_not_confirmed": 3,
+  "per_dataset": {
+    "ETTh2": {
+      "status": "NOT_CONFIRMED",
+      "n_channels": 7,
+      "median_delta": -0.005492975352751381,
+      "mean_delta": -0.007378007397312613,
+      "ci95_median_delta": [
+        -0.03740535930774793,
+        0.02409753894257491
+      ],
+      "ci_upper_lt_zero": false,
+      "criterion": "upper_endpoint_of_channel_cluster_bootstrap_CI_of_median_delta_strictly_less_than_zero"
+    },
+    "ETTm1": {
+      "status": "CONFIRMED",
+      "n_channels": 7,
+      "median_delta": -0.07282504321211306,
+      "mean_delta": -0.0743298758039196,
+      "ci95_median_delta": [
+        -0.10708062425751512,
+        -0.053820553602836975
+      ],
+      "ci_upper_lt_zero": true,
+      "criterion": "upper_endpoint_of_channel_cluster_bootstrap_CI_of_median_delta_strictly_less_than_zero"
+    },
+    "ETTm2": {
+      "status": "NOT_CONFIRMED",
+      "n_channels": 7,
+      "median_delta": 0.014663745371804877,
+      "mean_delta": 0.01013376858131076,
+      "ci95_median_delta": [
+        -0.00603392150442263,
+        0.03047641930802029
+      ],
+      "ci_upper_lt_zero": false,
+      "criterion": "upper_endpoint_of_channel_cluster_bootstrap_CI_of_median_delta_strictly_less_than_zero"
+    },
+    "electricity": {
+      "status": "CONFIRMED",
+      "n_channels": 32,
+      "median_delta": -0.057925009706000584,
+      "mean_delta": -0.05615791084743388,
+      "ci95_median_delta": [
+        -0.08315944137829513,
+        -0.030354623214731716
+      ],
+      "ci_upper_lt_zero": true,
+      "criterion": "upper_endpoint_of_channel_cluster_bootstrap_CI_of_median_delta_strictly_less_than_zero"
+    },
+    "exchange_rate": {
+      "status": "NOT_CONFIRMED",
+      "n_channels": 8,
+      "median_delta": 0.07670062122976411,
+      "mean_delta": 0.07781393482979079,
+      "ci95_median_delta": [
+        0.0683210420878151,
+        0.08944182791540674
+      ],
+      "ci_upper_lt_zero": false,
+      "criterion": "upper_endpoint_of_channel_cluster_bootstrap_CI_of_median_delta_strictly_less_than_zero"
+    },
+    "traffic": {
+      "status": "CONFIRMED",
+      "n_channels": 32,
+      "median_delta": -0.2053231263842021,
+      "mean_delta": -0.2128175648896514,
+      "ci95_median_delta": [
+        -0.2537378402532056,
+        -0.19012382958406365
+      ],
+      "ci_upper_lt_zero": true,
+      "criterion": "upper_endpoint_of_channel_cluster_bootstrap_CI_of_median_delta_strictly_less_than_zero"
+    },
+    "weather": {
+      "status": "CONFIRMED",
+      "n_channels": 21,
+      "median_delta": -0.014691692862539019,
+      "mean_delta": -0.0337476268490542,
+      "ci95_median_delta": [
+        -0.06347719245787248,
+        -0.0041743743019509155
+      ],
+      "ci_upper_lt_zero": true,
+      "criterion": "upper_endpoint_of_channel_cluster_bootstrap_CI_of_median_delta_strictly_less_than_zero"
+    }
+  },
+  "interpretation": "directional replication of the P12 small-vocab preference on new datasets, not a new theorem test",
+  "frozen_verdicts_untouched": [
+    "P8",
+    "P8_ext",
+    "P10",
+    "P12"
+  ],
+  "bootstrap": {
+    "replicates": 10000,
+    "seed": 918278,
+    "confidence": 0.95
+  },
+  "created_at_utc": "2026-07-22T02:50:26.823737+00:00",
+  "source_git_hash": "ebda877a2258a64397cb3ac01824b791d89262a6",
+  "protocol_sha256": "0b77854b5396680eb985c0a9dddc4d22c2201c8c3eb9b5614deda3366ba9ef66"
+}

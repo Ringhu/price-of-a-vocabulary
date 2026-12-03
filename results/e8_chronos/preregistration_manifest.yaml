@@ -1,0 +1,48 @@
+schema_version: 1
+run_id: e8_chronos_v1
+signal: P10
+status: PREREGISTERED
+judgment_eligible: false
+preregistered_at_utc: '2026-07-14T16:14:09.510535+00:00'
+source_git_hash: 9b281b6
+config_path: /PATH/TO/WORKSPACE/tsrd/chronos_integration/e8_preregistered.yaml
+config_sha256: a7d2e17aeb4237b4621bf43e3a9a870a3298caa7a76da60f9846e6d2dd51a5eb
+cluster_hierarchy: dataset/domain
+n_definition: number_of_selected_context_target_sliding_windows_summed_over_domains
+B_theory_rule:
+  eligible_V:
+  - 4096
+  - 1024
+  - 512
+  - 256
+  context_order_k: 1
+  cross_fit_K: 5
+  C_calibrated: 0.279377174530458
+  R_out_scaled: 15.0
+  distortion_formula: R_out_scaled_divided_by_B
+  risk_formula: D_out_plus_C_calibrated_times_R_out_times_cross_fit_Psi
+  selection: minimum_risk_ties_choose_smaller_V
+  forbidden_input: dev_CRPS
+successive_halving:
+  stage1: all_arm_V_configurations_one_seed_on_dev
+  stage2: top_2_V_per_arm_three_seeds_on_dev
+  stage3: frozen_winners_five_seeds_on_full_test
+  rank_metric: median_normalized_CRPS_across_preregistered_domains
+  tie_break: smaller_V_then_numeric_V
+  original_checkpoint_singleton_is_retained: true
+  promotions_cannot_use_test_data: true
+primary_endpoint:
+  arm: surgery_finetune
+  fraction: 0.1
+  horizon: 1
+  baseline_V: 4096
+  delta: (CRPS_B_theory_minus_CRPS_4096)_divided_by_CRPS_4096
+  statistic: median_delta
+  also_report: mean_delta
+  pass_rule: upper_endpoint_of_cluster_bootstrap_CI_strictly_less_than_zero
+  interpretation: directional transfer, not a direct theorem test
+  gate: false
+environment:
+  host: gpu-server
+  python: 3.11.12 | packaged by conda-forge | (main, Apr 10 2025, 22:23:25) [GCC 13.3.0]
+  platform: Linux-3.10.0-1160.119.1.el7.x86_64-x86_64-with-glibc2.29

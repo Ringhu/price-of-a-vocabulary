@@ -1,0 +1,60 @@
+{
+  "signal": "P18_ext",
+  "experiment": "p18_ext_dual_vocab_factorial_two_new_datasets",
+  "status": "DESCRIPTIVE_NO_PASS_FAIL",
+  "n_cells_expected_per_dataset": 9,
+  "n_datasets": 2,
+  "per_dataset": {
+    "ETTm1": {
+      "baseline_cell": {
+        "V_in": 4096,
+        "V_out": 4096,
+        "median": 0.5482129030879963
+      },
+      "argmin_cell": {
+        "V_in": 256,
+        "V_out": 256,
+        "median": 0.46890805360437193
+      },
+      "n_cells_present": 9
+    },
+    "traffic": {
+      "baseline_cell": {
+        "V_in": 4096,
+        "V_out": 4096,
+        "median": 0.8923848419888919
+      },
+      "argmin_cell": {
+        "V_in": 256,
+        "V_out": 256,
+        "median": 0.7873674322023694
+      },
+      "n_cells_present": 9
+    }
+  },
+  "missing_jobs_count": 0,
+  "cluster_bootstrap_configuration": {
+    "unit": "channel",
+    "replicates": 10000,
+    "seed": 918281,
+    "confidence": 0.95
+  },
+  "frozen_verdicts_untouched": [
+    "P8",
+    "P8_ext",
+    "P10",
+    "P12",
+    "P13",
+    "P14",
+    "P15",
+    "P16",
+    "P17",
+    "P18"
+  ],
+  "comparison_to_P12": "forbidden_because_p18_ext_diagonal_uses_split_segment_untied_embeddings",
+  "comparison_to_P15": "Descriptive comparison is fine -- both use scratch tiny with identical training recipe -- but P15's split is tied-embedding single-vocab; P18-ext uses split-segment untied. The diagonal cell of P18-ext (V_in=V_out=1024) is NOT the same architecture as P15 V=1024; do not overload the numbers.",
+  "comparison_to_P18": "Direct comparison is expected: the ETTh1 P18 3x3 surface + these two 3x3 surfaces sit under the same architecture (split-segment scratch tiny), same recipe (1200 steps, AdamW, batch 32, lr 5e-4), same tokenization (mean-scale uniform bins with R=15), same eval (1000 test windows / channel, normalized CRPS, forecast_samples=20, eval seed = 700000+seed), same bootstrap (channel cluster, 10000 replicates, seed 918281, 95%).",
+  "created_at_utc": "2026-07-23T03:16:46.074822+00:00",
+  "source_git_hash": "ebda877a2258a64397cb3ac01824b791d89262a6",
+  "protocol_sha256": "be72d9a5e544994a445dd49e54ed1da4434a903d4846c3cd1bd27a9738d0ef73"
+}

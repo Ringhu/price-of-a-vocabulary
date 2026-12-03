@@ -1,0 +1,149 @@
+E8_config_sha256: a7d2e17aeb4237b4621bf43e3a9a870a3298caa7a76da60f9846e6d2dd51a5eb
+E8_stage3_protocol_sha256: 03733a2daa16d977326b36657a57c067a19700b8ade2343332ba91b53f73a80b
+assets:
+  arrow_files: 58
+  code_revision: 6fdb10df9c17411f0aef5ff862afbec23627c12f
+  configuration_source: /PATH/TO/BENCHMARKS/gift-eval/results/naive/all_results.csv
+  configuration_source_sha256: 7fd8b3294122fa2db0de98ffad61a155bcf7548bd7ac152d5ca3b9bc374b3efe
+  dataset_root: /PATH/TO/DATA/GiftEval-30841734
+  materialized_bytes: 1594965830
+classification: LAYER3_EXTERNAL_PROTOCOL_DESCRIPTIVE
+config_sha256: 9469a150d52c5233f2038087c32c8b2fcbeaa16f17f0f109176c6464261265ce
+environment:
+  executable: /PATH/TO/WORKSPACE/venvs/tsrd-gift/bin/python
+  host: gpu-server
+  platform: Linux-3.10.0-1160.119.1.el7.x86_64-x86_64-with-glibc2.29
+  python: 3.11.12 | packaged by conda-forge | (main, Apr 10 2025, 22:23:25) [GCC 13.3.0]
+experiment: e9_gift_eval_external_protocol
+registered_at_utc: '2026-07-14T21:43:19.562803+00:00'
+registered_config:
+  E10:
+    benchmark: fev-bench
+    execute_only_if_capacity_remains: true
+    inherited_plan_language: optional_long_version_lowest_priority
+    status: OPTIONAL_NOT_REQUIRED
+  classification: LAYER3_EXTERNAL_PROTOCOL_DESCRIPTIVE
+  configuration:
+    H1_theory_aligned_row_reported_separately_when_available: true
+    arms:
+      original_checkpoint: 4096
+      reset_finetune: 256
+      scratch: 1024
+      surgery_finetune: 1024
+    expected_full_test_jobs: 388
+    horizon_reporting: benchmark_native_all_horizons
+    no_test_driven_arm_or_vocabulary_selection: true
+    official_external_model_numbers_in_separate_table: true
+    seed: 5301
+    source: E8_stage3_mechanical_winners
+    winners_manifest: chronos_integration/e8_stage3.yaml
+  data:
+    benchmark: GIFT-Eval
+    code_license: Apache-2.0
+    code_repository: https://github.com/SalesforceAIResearch/gift-eval.git
+    code_revision: 6fdb10df9c17411f0aef5ff862afbec23627c12f
+    configuration_source: pinned_code_results/naive/all_results.csv_dataset_column
+    dataset_repository: Salesforce/GiftEval
+    dataset_revision: 30841734ac5cfddbd0c3bad6d09d2b6b32becbb0
+    dataset_size_bytes_at_freeze: 1594946788
+    development_configurations:
+    - m4_yearly/A/short
+    - ett1/15T/short
+    - bizitobs_l2c/H/short
+    - kdd_cup_2018/H/short
+    - loop_seattle/H/short
+    - hospital/M/short
+    - car_parts/M/short
+    - electricity/15T/medium
+    - solar/H/long
+    - jena_weather/10T/long
+    development_role: implementation_validation_only
+    development_set_max_datasets: 10
+    expected_full_test_configurations: 97
+    freeze_before_test: true
+    full_test_set: true
+    no_internal_mechanism_attribution: true
+    test_execution: exactly_once_per_frozen_final_configuration
+  environment_audit_at_freeze:
+    cached_gift_eval_dataset_found: false
+    datasets_importable: false
+    fev_importable: false
+    gift_eval_importable: false
+    gluonts_importable: false
+    post_audit_overlay_created_before_results: true
+  evaluation:
+    allow_nan_forecast: false
+    axis: null
+    batch_size: 64
+    forecast_samples: 20
+    mask_invalid_label: true
+    native_horizon: true
+    official_gluonts_evaluate_model: true
+    official_metric: mean_weighted_sum_quantile_loss
+    report_all_11_official_metrics: true
+  execution:
+    authoritative_host: gpu-server
+    authoritative_python_env: /PATH/TO/WORKSPACE/venvs/tsrd-gift/bin/python
+    base_python_env: /PATH/TO/WORKSPACE/anaconda3/envs/ts
+    checkpoints_and_data_stay_on_compute_host: true
+    code_root: /PATH/TO/BENCHMARKS/gift-eval
+    dataset_root: /PATH/TO/DATA/GiftEval-30841734
+    output_root: /PATH/TO/WORKSPACE/e9_gift_eval_v1
+    overlay_uses_base_system_site_packages: true
+  experiment: e9_gift_eval_external_protocol
+  frozen_date: '2026-07-15'
+  inference:
+    bootstrap_replicates: 10000
+    bootstrap_seed: 96281
+    cannot_reverse_e8_transfer_verdict: true
+    confidence: 0.95
+    paired_task_bootstrap: true
+    primary_role: descriptive_external_coverage
+  run_id: e9_gift_eval_v1
+  schema_version: 1
+  status: protocol_frozen_before_any_e9_model_result
+  training:
+    batch_size: 32
+    context_length: 128
+    fraction_definition: chronological_training_sliding_windows
+    gradient_clip_norm: 1.0
+    learning_rate: 0.0005
+    maximum_window_reservoir_per_configuration: 50000
+    optimizer: AdamW
+    steps: 1200
+    train_fraction: 0.1
+    weight_decay: 0.01
+resolved:
+  arms:
+    original_checkpoint: 4096
+    reset_finetune: 256
+    scratch: 1024
+    surgery_finetune: 1024
+  configurations: 97
+  seed: 5301
+  test_jobs: 388
+  validation_jobs: 40
+run_id: e9_gift_eval_v1
+runner_sha256: 921ecbfa0ee81e06c0b3968c373b425eb1775e3179bdba42171e92fb68560a22
+schema_version: 1
+source_git_hash: 57f2cd50e12d923b602f1962ca51b14216dc59e9
+status: COMPLETE
+completed_at_utc: '2026-07-16T06:25:34.179216+00:00'
+result:
+  status: COMPLETED_DESCRIPTIVE
+  judgment_eligible: false
+  cannot_reverse_e8_transfer_verdict: true
+  configurations: 97
+  jobs: 388
+  error_jobs: 0
+  arms:
+    scratch: 1024
+    original_checkpoint: 4096
+    surgery_finetune: 1024
+    reset_finetune: 256
+  primary_metric: mean_weighted_sum_quantile_loss
+  median_relative_delta_vs_original:
+    scratch: .nan
+    surgery_finetune: .nan
+    reset_finetune: .nan
+  created_at_utc: '2026-07-16T06:25:34.178776+00:00'

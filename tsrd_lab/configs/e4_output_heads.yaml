@@ -1,0 +1,62 @@
+schema_version: 1
+run_id: e4_output_heads_v1
+experiment: e4_output_head_dimension
+signal: P8
+status: preregistered_frozen_before_results
+
+judgment_scope:
+  setting: realizable_proportional_odds
+  representation: one_hot_context_id
+  heads:
+    A: saturated_categorical_softmax
+    B: proportional_odds_shared_thresholds
+  loss: nll
+  floor_definition: per_head_loss_population_optimum
+  class_c_role: descriptive_only_not_in_this_minimal_run
+
+data:
+  n_contexts: 32
+  n_pairs: 8192
+  context_distribution: uniform
+  context_score_min: -1.5
+  context_score_max: 1.5
+  output_support_min: -1.0
+  output_support_max: 1.0
+  B_out: [8, 16, 32, 64, 128]
+
+seeds:
+  values: [4101, 4102, 4103, 4104, 4105]
+  judgment_count: 5
+
+fit:
+  dtype: float64
+  probability_floor: 1.0e-12
+  lbfgs_max_iter: 350
+  lbfgs_history_size: 50
+  lbfgs_tolerance_grad: 1.0e-9
+  lbfgs_tolerance_change: 1.0e-12
+
+bootstrap:
+  unit: seed
+  replicates: 5000
+  seed: 84173
+  confidence: 0.95
+
+criterion:
+  metric: head_specific_estimation_w1
+  x_axis: B_out
+  exponent_fit: ols_log_mean_error_on_log_B_out
+  pass_rule: B_ci_upper_strictly_less_than_A_ci_lower
+  gate: false
+  failure_language: low-dimensional-head benefit not confirmed at this data scale
+
+parameter_regimes:
+  judgment: native
+  required_for_strong_claim: [native, fixed_total_parameter_budget, fixed_output_statistical_dimension]
+  current_delivery: minimal_judgment_set_native
+
+execution:
+  authoritative_host: gpu-server
+  authoritative_python_env: ts
+  output_dir: results/e4_output_heads
+  results_must_not_modify_criterion: true

@@ -1,0 +1,119 @@
+# p8-ext scale-extension config, fixed before the runs.
+# Copy of tsrd_lab/configs/e4_output_heads.yaml with exactly four
+# differences (n_pairs, B_out grid, judgment seeds, bootstrap seed) plus the new
+# pre-declared blocks (pass_language, descriptive_subgrid, preflight,
+# diagnostic_gates, sequential_testing_disclosure). Everything else is
+# item-by-item identical to the e4_output_heads config.
+schema_version: 1
+run_id: e4_ext_scale_v1
+experiment: e4_output_head_dimension_scale_extension
+signal: P8_ext
+status: preregistered_frozen_before_results
+
+judgment_scope:
+  setting: realizable_proportional_odds
+  representation: one_hot_context_id
+  heads:
+    A: saturated_categorical_softmax
+    B: proportional_odds_shared_thresholds
+  loss: nll
+  floor_definition: per_head_loss_population_optimum
+  class_c_role: descriptive_only_not_in_this_minimal_run
+
+data:
+  n_contexts: 32
+  n_pairs: 131072
+  context_distribution: uniform
+  context_score_min: -1.5
+  context_score_max: 1.5
+  output_support_min: -1.0
+  output_support_max: 1.0
+  B_out: [8, 16, 32, 64, 128, 256, 512]
+
+seeds:
+  values: [7101, 7102, 7103, 7104, 7105, 7106, 7107, 7108, 7109, 7110,
+           7111, 7112, 7113, 7114, 7115, 7116, 7117, 7118, 7119, 7120,
+           7121, 7122, 7123, 7124, 7125, 7126, 7127, 7128, 7129, 7130]
+  judgment_count: 30
+
+fit:
+  dtype: float64
+  probability_floor: 1.0e-12
+  lbfgs_max_iter: 350
+  lbfgs_history_size: 50
+  lbfgs_tolerance_grad: 1.0e-9
+  lbfgs_tolerance_change: 1.0e-12
+
+bootstrap:
+  unit: seed
+  replicates: 5000
+  seed: 84375
+  confidence: 0.95
+
+criterion:
+  metric: head_specific_estimation_w1
+  x_axis: B_out
+  exponent_fit: ols_log_mean_error_on_log_B_out
+  pass_rule: B_ci_upper_strictly_less_than_A_ci_lower
+  gate: false
+  # Wordings fixed before the runs.
+  pass_language: >-
+    CI separation criterion met at the pre-declared extended scale
+    (n_pairs=131072, B_out in {8,...,512}, 30 seeds). This is a pass of the
+    extension-scale signal p8-ext only; it does not amend or retroactively
+    confirm the original p8 result, whose NOT_CONFIRMED verdict at its original
+    scale is retained. Conclusions are limited to the realizable
+    data-generating process, the native one-hot head comparison, and the
+    original B range; no general mechanism claim is made from this run alone.
+  failure_language: >-
+    CI separation criterion not met at the pre-declared larger scale and wider
+    B range; neither P8 nor P8_ext is confirmed. Two
+    non-confirmations do not constitute evidence of mechanism absence.
+
+descriptive_subgrid:
+  B_out_subgrid: [8, 16, 32, 64, 128]
+  role: descriptive_only_cannot_reverse_verdict
+  cannot_decompose_seed_vs_grid_contributions: true
+
+preflight:
+  seed: 9901
+  B_out: 512
+  n_pairs: 131072
+  gates:
+    b1_final_grad_inf_norm_mean_nll_max: 1.0e-6
+    pmf_row_sum_abs_dev_max: 1.0e-8
+    single_fit_wall_seconds_max: 600
+  eta:
+    formula: eta_seconds = 210 * t512 + 300
+    # Raised from 7200 to 10800 after the first preflight: all quality gates
+    # passed, but the conservative ETA of 9348 s exceeded the 7200 s budget.
+    # Execution-resource change only.
+    budget_seconds: 10800
+
+# Formal-run per-fit diagnostic gates: same pre-locked set as
+# preflight, applied to every B1 fit; any failure => EXECUTION_FAILURE and
+# phase 2 (W1/exponents/CIs) never executes. A-head sparse cells may have
+# zero probability (closed-form multinomial MLE boundary; no pseudocount);
+# the minimum-probability gate applies to the B1 parametric head only.
+diagnostic_gates:
+  b1_final_grad_inf_norm_mean_nll_max: 1.0e-6
+  pmf_row_sum_abs_dev_max: 1.0e-8
+  single_fit_wall_seconds_max: 600
+
+sequential_testing_disclosure:
+  ci_type: marginal_95_percentile_bootstrap_seed_cluster
+  multiplicity_adjustment: none_across_P8_and_P8_ext_disclosed
+  planning: post_hoc_initiated_after_observing_P8_point_estimates
+  reporting: dual_reporting_of_both_scales_mandatory_regardless_of_outcome
+  p8_verdict: NOT_CONFIRMED_permanently_retained_at_registered_scale
+
+parameter_regimes:
+  judgment: native
+  required_for_strong_claim: [native, fixed_total_parameter_budget, fixed_output_statistical_dimension]
+  current_delivery: scale_extension_native_only
+
+execution:
+  authoritative_host: gpu-server
+  authoritative_python_env: ts
+  output_dir: results/e4_ext_scale
+  results_must_not_modify_criterion: true

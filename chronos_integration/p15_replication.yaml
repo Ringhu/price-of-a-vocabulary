@@ -1,0 +1,181 @@
+schema_version: 1
+run_id: p15_replication_v1
+experiment: p15_small_vocab_multidataset_replication
+signal: P15
+status: preregistered_frozen_before_any_result
+
+parent_experiment:
+  name: P12_e8_ext_family_vocab_fulltest
+  result_summary: scratch_V1024_vs_V4096_CONFIRMED_on_ETTh1_median_delta_-9.4pct_CI_[-11.5,-6.5]
+  protocol_path: chronos_integration/e8_ext_family.yaml
+  runner_path: chronos_integration/run_e8_ext_family.py
+  base_config_path: chronos_integration/e8_preregistered.yaml
+
+base:
+  config_file: e8_preregistered.yaml
+  config_sha256: 97e542fee1d0cb86fb182813ebb4a83db16acf61290f49f9f67f9b04e30f5ffd
+  runner_file: run_e8_chronos.py
+  runner_sha256: 1a18b64181aa218dc0cc245a8cf5902083e55e2dbcb1c5eb5b235938732773b3
+  reused_functions:
+    - load_domains
+    - split_indices
+    - selected_train_endpoints
+    - evaluation_endpoints
+    - make_windows
+    - configure_pipeline
+    - train_pipeline
+    - evaluate_pipeline
+    - sample_crps
+  base_files_must_not_be_modified: true
+  base_files_are_read_only: true
+
+design:
+  family: scratch
+  family_rationale: mirror_p12_primary_random_init_matches_v5_mechanism_redline
+  V_pair: [1024, 4096]
+  V_star: 1024
+  baseline_V: 4096
+  V_star_source: p12_confirmed_winner_from_stage2_dev_selected_on_ETTh1
+  seeds: [6301, 6302, 6303, 6304, 6305]
+  seed_disjoint_from_p12: true
+  training_stage: 3
+  steps_must_equal: 1200
+  training_hyperparams_source: frozen_e8_stage3_configuration
+  horizon: 1
+  jobs_per_dataset: 10
+  expected_jobs_full: 70
+  expected_jobs_min: 50
+
+datasets:
+  target_full:
+    - ETTh2
+    - ETTm1
+    - ETTm2
+    - exchange_rate
+    - electricity
+    - weather
+    - traffic
+  available_at_launch:
+    - ETTh2
+    - ETTm1
+    - ETTm2
+    - exchange_rate
+    - electricity
+  pending_at_launch:
+    - weather
+    - traffic
+  pending_pickup_policy:
+    poll_interval_seconds: 1200
+    max_wait_seconds: 10800
+    if_arrive_within_window: enqueue_and_run
+    if_not_arrive: report_absence_and_run_only_five
+
+dataset_spec:
+  authoritative_root: /PATH/TO/DATA
+  common_split:
+    train: 0.6
+    dev: 0.2
+    test: 0.2
+    chronology_preserved: true
+  common_train_fraction: 0.10
+  common_context_length: 128
+  channel_subsample_rng_seed: 424242
+  channel_subsample_rule: numpy_default_rng_choice_replace_false_sorted
+  per_dataset:
+    ETTh2:
+      file: ETTh2.csv
+      header: first_row_is_column_names
+      exclude_columns: [date]
+      domain_columns_all: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      channel_policy: use_all
+      n_channels_used: 7
+      eval_windows_per_channel: all
+    ETTm1:
+      file: ETTm1.csv
+      header: first_row_is_column_names
+      exclude_columns: [date]
+      domain_columns_all: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      channel_policy: use_all
+      n_channels_used: 7
+      eval_windows_per_channel: all
+    ETTm2:
+      file: ETTm2.csv
+      header: first_row_is_column_names
+      exclude_columns: [date]
+      domain_columns_all: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      channel_policy: use_all
+      n_channels_used: 7
+      eval_windows_per_channel: all
+    exchange_rate:
+      file: exchange_rate.csv
+      header: first_row_is_column_names_col_0_through_col_7_no_date
+      exclude_columns: []
+      domain_columns_all: [col_0, col_1, col_2, col_3, col_4, col_5, col_6, col_7]
+      channel_policy: use_all
+      n_channels_used: 8
+      eval_windows_per_channel: all
+    electricity:
+      file: electricity.csv
+      header: first_row_is_column_names_col_0_through_col_320
+      exclude_columns: []
+      channel_policy: subsample_32_via_default_rng_424242
+      n_channels_used: 32
+      eval_windows_per_channel: 1000
+      eval_window_selection: evenly_spaced_deterministic_via_linspace_ints
+    weather:
+      file: weather.csv
+      header: first_row_is_column_names
+      exclude_columns: [date]
+      channel_policy: use_all_non_date_columns
+      n_channels_used: 21
+      eval_windows_per_channel: 1000
+      eval_window_selection: evenly_spaced_deterministic_via_linspace_ints
+    traffic:
+      file: traffic.csv
+      header: first_row_is_column_names
+      exclude_columns: [date]
+      channel_policy: subsample_32_via_default_rng_424242
+      n_channels_used: 32
+      eval_windows_per_channel: 1000
+      eval_window_selection: evenly_spaced_deterministic_via_linspace_ints
+
+judgment:
+  scope: per_dataset_independent_no_aggregation_across_datasets
+  delta_definition: (CRPS_V1024_minus_CRPS_V4096)_divided_by_CRPS_V4096_after_seed_mean_within_channel_within_dataset
+  statistic: median_delta_across_channels_within_dataset
+  cluster_unit: channel_nested_in_dataset
+  bootstrap:
+    replicates: 10000
+    seed: 918278
+    confidence: 0.95
+    procedure: numpy_default_rng_918278_resample_channel_deltas_take_median_take_quantiles
+  primary:
+    family: scratch
+    pass_rule: upper_endpoint_of_channel_cluster_bootstrap_CI_of_median_delta_strictly_less_than_zero
+    verdict_options: [CONFIRMED, NOT_CONFIRMED]
+  gate: false
+  interpretation: directional replication of the P12 small-vocab preference on new datasets, not a new theorem test
+  frozen_verdicts_untouched: [P8, P8_ext, P10, P12]
+
+preflight:
+  dataset: ETTh2
+  family: scratch
+  V: 1024
+  seed: 6301
+  loss_gate: all_losses_finite_and_final_leq_initial
+  metrics_gate: metrics_row_count_equals_n_channels_and_normalized_crps_positive_finite
+
+execution:
+  authoritative_host: gpu-server
+  python_env: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  output_root: /PATH/TO/WORKSPACE/p15_replication
+  code_root: /PATH/TO/WORKSPACE/code_p15
+  local_artifact_root: results/p15_replication
+  tmux_session: p15-repl
+  cuda_visible_devices: "3,4"
+  gpu_policy: only_gpu_3_and_4_gpu_1_is_reserved_others_belong_to_other_experiments
+  queue_order: smallest_dataset_first_ETT_family_leads
+  two_phase:
+    phase1: train_plus_checkpoint_plus_diagnostics_no_crps_codepath
+    phase2: unified_evaluation_only_after_phase1_gates_pass
+  eval_sampling_seed_rule: 700000_plus_job_seed_set_immediately_before_evaluation

@@ -1,0 +1,194 @@
+{
+  "signal": "E-P20a",
+  "status": "NOT_CONFIRMED",
+  "main_batch": {
+    "datasets": [
+      "ETTh1",
+      "ETTm1",
+      "traffic"
+    ],
+    "n_confirmed": 1,
+    "n_significant_reverse": 1,
+    "rule": ">=2/3 CONFIRMED and 0 significant reverse",
+    "negative_gate_triggered": false
+  },
+  "extension_included": true,
+  "per_dataset": {
+    "ETTh2": {
+      "phase": "extension",
+      "status": "NOT_CONFIRMED",
+      "deltaS": -0.04231813007323926,
+      "ci95": [
+        -0.11827906514742526,
+        0.012379926315353229
+      ],
+      "n_channels": 7,
+      "E_P20b_argmin_V_out": {
+        "dense": {
+          "V_out": 4096,
+          "median_normalized_CRPS": 0.1563329141236487
+        },
+        "last": {
+          "V_out": 1024,
+          "median_normalized_CRPS": 0.17205209280340625
+        }
+      }
+    },
+    "ETTm2": {
+      "phase": "extension",
+      "status": "CONFIRMED",
+      "deltaS": -0.08892775131389574,
+      "ci95": [
+        -0.17542530815681223,
+        -0.028107249515358257
+      ],
+      "n_channels": 7,
+      "E_P20b_argmin_V_out": {
+        "dense": {
+          "V_out": 4096,
+          "median_normalized_CRPS": 0.11312155059322362
+        },
+        "last": {
+          "V_out": 1024,
+          "median_normalized_CRPS": 0.13391862108877378
+        }
+      }
+    },
+    "electricity": {
+      "phase": "extension",
+      "status": "NOT_CONFIRMED",
+      "deltaS": -0.02791865393262366,
+      "ci95": [
+        -0.04350864690976319,
+        0.0020754571883571495
+      ],
+      "n_channels": 32,
+      "E_P20b_argmin_V_out": {
+        "dense": {
+          "V_out": 4096,
+          "median_normalized_CRPS": 0.1611198533365466
+        },
+        "last": {
+          "V_out": 4096,
+          "median_normalized_CRPS": 0.17771328285431234
+        }
+      }
+    },
+    "exchange_rate": {
+      "phase": "extension",
+      "status": "CONFIRMED",
+      "deltaS": -0.031144432635395403,
+      "ci95": [
+        -0.06187451433726676,
+        -0.011323590151693042
+      ],
+      "n_channels": 8,
+      "E_P20b_argmin_V_out": {
+        "dense": {
+          "V_out": 4096,
+          "median_normalized_CRPS": 0.11961770975738154
+        },
+        "last": {
+          "V_out": 4096,
+          "median_normalized_CRPS": 0.12385017062848169
+        }
+      }
+    },
+    "weather": {
+      "phase": "extension",
+      "status": "NOT_CONFIRMED",
+      "deltaS": -0.030969487350284375,
+      "ci95": [
+        -0.1608397746380663,
+        0.013540646496959852
+      ],
+      "n_channels": 21,
+      "E_P20b_argmin_V_out": {
+        "dense": {
+          "V_out": 4096,
+          "median_normalized_CRPS": 0.058261852435459685
+        },
+        "last": {
+          "V_out": 1024,
+          "median_normalized_CRPS": 0.07334855166390862
+        }
+      }
+    },
+    "ETTh1": {
+      "phase": "main",
+      "status": "NOT_CONFIRMED",
+      "deltaS": 0.005231671828556328,
+      "ci95": [
+        -0.016719471354760707,
+        0.02689749009147202
+      ],
+      "n_channels": 7,
+      "E_P20b_argmin_V_out": {
+        "dense": {
+          "V_out": 1024,
+          "median_normalized_CRPS": 0.23869400852496064
+        },
+        "last": {
+          "V_out": 1024,
+          "median_normalized_CRPS": 0.25951922091270796
+        }
+      }
+    },
+    "ETTm1": {
+      "phase": "main",
+      "status": "SIGNIFICANT_REVERSE",
+      "deltaS": 0.02698501547965315,
+      "ci95": [
+        0.008356328932568768,
+        0.03916440453750791
+      ],
+      "n_channels": 7,
+      "E_P20b_argmin_V_out": {
+        "dense": {
+          "V_out": 1024,
+          "median_normalized_CRPS": 0.1774623793449611
+        },
+        "last": {
+          "V_out": 1024,
+          "median_normalized_CRPS": 0.18260094262682844
+        }
+      }
+    },
+    "traffic": {
+      "phase": "main",
+      "status": "CONFIRMED",
+      "deltaS": -0.1311402012168501,
+      "ci95": [
+        -0.17078607466460854,
+        -0.08016937615208564
+      ],
+      "n_channels": 32,
+      "E_P20b_argmin_V_out": {
+        "dense": {
+          "V_out": 1024,
+          "median_normalized_CRPS": 0.21153976540144706
+        },
+        "last": {
+          "V_out": 1024,
+          "median_normalized_CRPS": 0.24788620850309567
+        }
+      }
+    }
+  },
+  "last_vs_p18arch_consistency": {
+    "reference": "/PATH/TO/WORKSPACE/p18_arch_decoder/p18arch_per_cell_summary.csv",
+    "n_cells": 24,
+    "median_absolute_relative_difference": 0.005363903757046146,
+    "threshold": 0.05,
+    "passed": true
+  },
+  "bootstrap": {
+    "unit": "paired_channel_cluster",
+    "replicates": 10000,
+    "seed": 918281,
+    "confidence": 0.95
+  },
+  "protocol_sha256": "6b83f945367321d484bc52e27fce581ba734b375d9522ae8c67516cbea5eac05",
+  "source_git_hash": "b636d165040c95c4bdd6b57c36296be39afed1ac",
+  "created_at_utc": "2026-07-27T16:51:27.780572+00:00"
+}

@@ -1,0 +1,9 @@
+# Analytic checks, count-estimator experiments, and table builders (tsrd_lab/).
+# Exact versions of the environment the runs used (Python 3.11.12, CPU only).
+numpy==2.3.5
+scipy==1.15.3
+pandas==2.2.3
+PyYAML==6.0.2
+matplotlib==3.9.2
+statsmodels==0.14.6
+pytest==9.2.0

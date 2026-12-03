@@ -1,0 +1,112 @@
+{
+  "chronos_integration/e12_readout.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/run_e8_chronos.py"
+  ],
+  "chronos_integration/e8_ext_family.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/run_e8_chronos.py"
+  ],
+  "chronos_integration/e8_stage2_amendment.yaml": [
+    "chronos_integration/e8_preregistered.yaml"
+  ],
+  "chronos_integration/e8_stage3.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/e8_stage2_amendment.yaml"
+  ],
+  "chronos_integration/p14_ext_large.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/run_e8_chronos.py",
+    "chronos_integration/run_e12_readout.py"
+  ],
+  "chronos_integration/p14_input_tolerance.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/run_e8_chronos.py",
+    "chronos_integration/run_e12_readout.py"
+  ],
+  "chronos_integration/p15_h96_ltsf.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/run_e8_chronos.py",
+    "chronos_integration/p15_replication.yaml",
+    "chronos_integration/run_p15_replication.py"
+  ],
+  "chronos_integration/p15_replication.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/run_e8_chronos.py"
+  ],
+  "chronos_integration/p16_vocab_n.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/run_e8_chronos.py"
+  ],
+  "chronos_integration/p17_crossarch.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/run_e8_chronos.py",
+    "chronos_integration/run_e12_readout.py"
+  ],
+  "chronos_integration/p17_ext_boltbase.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/run_e8_chronos.py",
+    "chronos_integration/run_e12_readout.py"
+  ],
+  "chronos_integration/p18_arch_decoder.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/run_e8_chronos.py",
+    "chronos_integration/run_p18_factorial.py",
+    "chronos_integration/p18_factorial.yaml",
+    "chronos_integration/run_p18_ext_factorial.py",
+    "chronos_integration/p18_ext_factorial.yaml",
+    "chronos_integration/run_p15_replication.py",
+    "chronos_integration/p15_replication.yaml"
+  ],
+  "chronos_integration/p18_ext2_factorial.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/run_e8_chronos.py",
+    "chronos_integration/run_p18_factorial.py",
+    "chronos_integration/p18_factorial.yaml",
+    "chronos_integration/run_p15_replication.py"
+  ],
+  "chronos_integration/p18_ext_factorial.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/run_e8_chronos.py",
+    "chronos_integration/run_p18_factorial.py",
+    "chronos_integration/p18_factorial.yaml",
+    "chronos_integration/run_p15_replication.py"
+  ],
+  "chronos_integration/p18_factorial.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/run_e8_chronos.py"
+  ],
+  "chronos_integration/p19_external_arch.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/run_e8_chronos.py",
+    "chronos_integration/run_e12_readout.py"
+  ],
+  "chronos_integration/p20_masking.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/run_p18_arch_decoder.py",
+    "chronos_integration/p18_arch_decoder.yaml",
+    "chronos_integration/run_e8_chronos.py",
+    "chronos_integration/run_p18_factorial.py",
+    "chronos_integration/run_p18_ext_factorial.py",
+    "chronos_integration/run_p15_replication.py"
+  ],
+  "chronos_integration/alpha_diag.yaml": [
+    "chronos_integration/e8_preregistered.yaml",
+    "chronos_integration/run_p18_arch_decoder.py",
+    "chronos_integration/p18_arch_decoder.yaml",
+    "chronos_integration/run_e8_chronos.py",
+    "chronos_integration/run_p18_factorial.py",
+    "chronos_integration/run_p18_ext_factorial.py",
+    "chronos_integration/run_p15_replication.py"
+  ],
+  "tsrd_lab/configs/b6_fold_sensitivity.yaml": [
+    null,
+    null,
+    null
+  ],
+  "tsrd_lab/configs/e5_e11_tokenscore.yaml": [
+    null,
+    null,
+    null
+  ]
+}

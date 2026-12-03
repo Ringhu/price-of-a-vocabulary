@@ -1,0 +1,483 @@
+schema_version: 1
+run_id: p18_arch_decoder_v1
+experiment: p18_arch_decoder_only_dual_vocab_factorial_eight_datasets
+signal: P18_arch
+status: preregistered_frozen_before_any_result
+description: >-
+  fixed before any p18-arch result exists. does not modify
+  run_p18_factorial, run_p18_ext_factorial, run_p15_replication,
+  run_e8_chronos, or their protocols. this experiment is descriptive with
+  no pass/fail line: it reports eight 3x3 surfaces. purpose: check whether
+  the "output vocabulary drives everything" pattern observed under scratch
+  tiny Chronos-T5 (seq2seq) generalises to a second architecture family.
+
+purpose: >-
+  P18 (ETTh1, seq2seq scratch tiny), P18-ext (ETTm1 + traffic) and P18-ext-2
+  (the remaining five P15 datasets) all use the same dual-vocab seq2seq
+  Chronos-T5 backbone. P18-arch swaps that backbone for a decoder-only causal
+  language model (GPT-2-shaped, four layers, four heads, embed dim 256, context
+  192, scratch random init) while keeping every other convention fixed:
+  same segmented dual-vocab tokeniser (mean-scale uniform bins, R=15),
+  same training recipe (AdamW 5e-4, weight decay 0.01, batch 32, 1200 steps,
+  gradient clip 1.0, single-step CE loss on the last position masked to the
+  output segment), same eval (1000 test windows/channel, normalised CRPS,
+  forecast_samples 20, eval seed = 700000 + seed), same cluster bootstrap
+  (channel-within-dataset, 10000 replicates, seed 918281, 95%). If the pattern
+  is architecture-invariant we should see the same input-null / output-driven
+  asymmetry across the eight surfaces; if it isn't, the surface will show
+  something else.
+
+base:
+  config_file: e8_preregistered.yaml
+  config_sha256: 97e542fee1d0cb86fb182813ebb4a83db16acf61290f49f9f67f9b04e30f5ffd
+  runner_file: run_e8_chronos.py
+  runner_sha256: 1a18b64181aa218dc0cc245a8cf5902083e55e2dbcb1c5eb5b235938732773b3
+  p18_runner_file: run_p18_factorial.py
+  p18_runner_sha256: 78650eaa892801e9e8d4423a357a5e5d0783bafe71a8c09d0cdc71501d240155
+  p18_protocol_file: p18_factorial.yaml
+  p18_protocol_sha256: 5130b651948797bf21690563d0244e88f311d41dae449a92b67e9f62333fbcb0
+  p18_ext_runner_file: run_p18_ext_factorial.py
+  p18_ext_runner_sha256: dbe4d2dfee40dd17b702337f0e7357b53ddb8e836079f74b1ccba637035d8526
+  p18_ext_protocol_file: p18_ext_factorial.yaml
+  p18_ext_protocol_sha256: 61dac8cf9f6f4e9c2ef23a5578599abca24987493aa724ae76a809a9c965edb2
+  p15_runner_file: run_p15_replication.py
+  p15_runner_sha256: 3c374d16df48dd49839d1f2d4fa1659d801a08e1e82dcbb8d7f25b5352f80bc7
+  p15_protocol_file: p15_replication.yaml
+  p15_protocol_sha256: a134d217583bbe6f24edf77dcaae1a2d83dae19deeec1a686ce122bdae7e76e6
+  reused_functions_from_p18:
+    - DualVocabTokenizer
+    - bin_centers
+    - bin_boundaries
+    - bucketize_offset_bounds
+    - input_segment_range
+    - output_segment_range
+    - total_vocab_size
+    - V_to_B
+    - N_SPECIAL_TOKENS
+    - PAD_ID
+    - EOS_ID
+    - R_OUT_SCALED
+    - _left_pad_and_stack_1D
+    - make_all_training_windows
+    - _cluster_bootstrap
+  reused_functions_from_p18_ext:
+    - resolve_channels
+    - _dataset_spec
+    - _p15_style_proto
+    - build_e8_compatible_base_cfg
+  reused_functions_from_e8:
+    - split_indices
+    - selected_train_endpoints
+    - evaluation_endpoints
+    - load_domains
+    - sample_crps
+    - sha256
+    - git_hash
+    - utc_now
+    - read_yaml
+  base_files_must_not_be_modified: true
+  family_used: scratch_decoder_only_gpt2_shaped
+  notes: >-
+    P18-arch reuses the segmented dual-vocab tokeniser, the segmented ID range
+    arithmetic, the cluster-bootstrap primitive, the eight-dataset channel
+    resolution (delegated to run_p18_ext_factorial for ETTm1/traffic and to
+    run_p15_replication for the other five via resolve_domain_columns), the
+    frozen data-loader / window-selector / eval-endpoint helpers, and the
+    normalised-CRPS scorer from run_e8_chronos. What is NEW in P18-arch: the
+    training-and-generation code path itself. Seq2seq T5 with encoder + decoder
+    generation is replaced by a decoder-only causal LM (GPT-2-shaped) trained
+    with a single-position cross-entropy loss on the last position, masked to
+    the output-segment IDs. All other numerical conventions are byte-for-byte
+    identical to P18.
+
+architecture:
+  family: scratch_decoder_only_gpt2_shaped
+  huggingface_class: transformers.GPT2LMHeadModel
+  config_class: transformers.GPT2Config
+  n_layer: 4
+  n_head: 4
+  n_embd: 256
+  n_positions: 192
+  # 192 = 128 (context) + 1 (BOS_context) + 1 (SEP) + 1 (label) + slack. See
+  # sequence layout below.
+  activation_function: gelu_new
+  # HF GPT2Config default; kept explicit so any future default change fails
+  # SHA validation instead of silently drifting.
+  attn_pdrop: 0.1
+  embd_pdrop: 0.1
+  resid_pdrop: 0.1
+  # HF GPT2Config defaults; kept explicit for the same reason.
+  vocab_size_rule: equal_to_V_total
+  # V_total = N_SPECIAL_TOKENS + B_in + B_out = 2 + (V_in - 3) + (V_out - 3);
+  # matches P18 dual-vocab exactly.
+  params_expected_range: [3.0e6, 6.0e6]
+  # Absolute parameter counts for the 3x3 grid observed in the ts env:
+  #   (V_in, V_out) -> total params
+  #   (256, 256):    3,338,752
+  #   (256, 1024):   3,535,616  (interpolated; not measured -- illustrative)
+  #   (256, 4096):   4,321,792
+  #   (1024, 256):   3,535,616  (illustrative)
+  #   (1024, 1024):  3,731,968
+  #   (1024, 4096):  4,518,976  (illustrative)
+  #   (4096, 256):   4,321,792
+  #   (4096, 1024):  4,518,976  (illustrative)
+  #   (4096, 4096):  5,304,832
+  # Same order of magnitude as Chronos-t5-tiny (8,394,496); frozen per-cell
+  # size is a monotone function of V_total which the runner asserts.
+  params_reference_chronos_t5_tiny: 8394496
+
+sequence_layout:
+  description: >-
+    Decoder-only causal LM sees a single flat token stream
+      [context_token_1, ..., context_token_L, EOS, label_token]
+    where L=128 context tokens from the input segment, followed by the single
+    EOS token, followed by exactly one label token from the output segment.
+    Total length per example = L + 2 = 130 (well under n_positions=192).
+  context_length: 128
+  eos_after_context: true
+  label_positions: 1
+  label_is_next_token_after_context_eos: true
+  # Training loss = CE on the last logits position only, masked to the output
+  # segment (see loss section below).
+
+loss:
+  rule: last_position_output_segment_ce
+  compute_at_position: minus_one
+  # I.e. take logits at the final input position (which predicts the label
+  # token; standard next-token setup with input_ids = [ctx..., EOS] and
+  # labels = [label_token] shifted appropriately -- runner spells this out).
+  logits_mask_to_segment: output_segment_ids_plus_eos
+  # Same OutputSegmentOnly processor semantics as P18 sampling: everything
+  # outside [out_start, out_end) and EOS is set to -inf before softmax /
+  # cross-entropy.
+  reduction: mean
+  numerical_notes: >-
+    Cross-entropy computed via HF standard label id, with masked-out positions
+    getting label = -100 (ignored). Only ONE position contributes to the loss
+    per example.
+
+sampling:
+  num_samples: 20
+  do_sample: true
+  temperature: 1.0
+  top_k: 50
+  top_p: 1.0
+  logits_processor: output_segment_only_same_as_p18
+  procedure: >-
+    prompt = [context tokens ..., EOS]; generate 1 new token with the same
+    output-segment logits processor as P18. Sample 20 continuations and
+    reshape into (B, 20, 1). Output centres of the OUT segment are the
+    dequantisation table (same as P18.output_transform).
+
+design:
+  V_in_grid: [256, 1024, 4096]
+  V_out_grid: [256, 1024, 4096]
+  V_to_B_formula: V_minus_n_special_tokens_minus_one
+  n_special_tokens: 2
+  V_total_formula: n_special_tokens_plus_B_in_plus_B_out
+  seeds: [6501, 6502, 6503, 6504, 6505]
+  training_recipe_matches: P18_and_P18_ext
+  steps_must_equal: 1200
+  batch_size_must_equal: 32
+  learning_rate: 5.0e-4
+  weight_decay: 0.01
+  gradient_clip_norm: 1.0
+  optimizer: AdamW
+
+data:
+  authoritative_root: /PATH/TO/DATA
+  channel_subsample_rng_seed: 424242
+  channel_subsample_rule: numpy_default_rng_choice_replace_false_then_sorted
+  dataset_order: [ETTh1, ETTh2, ETTm1, ETTm2, exchange_rate, electricity, weather, traffic]
+  # Ordering only affects preregistration and reporting; static per-dataset
+  # GPU assignment is in the execution block below (four GPUs, two datasets
+  # each).
+  datasets:
+    - name: ETTh1
+      file: ETTh1.csv
+      header: first_row_is_column_names
+      exclude_columns: [date]
+      channel_policy: use_all
+      n_channels_used: 7
+      domain_columns_all: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+      # Preregistered ETTh1 column list; matches e8_preregistered.yaml.
+      # Note: P18 uses the alphabetically-sorted variant [HUFL, HULL, LUFL,
+      # LULL, MUFL, MULL, OT] but P15/P18-ext/e8 keep the "M before L" order
+      # from the raw CSV. P18-arch follows the P15 / P18-ext convention (the
+      # dataset carrier) so it can share resolve_channels with P18-ext without
+      # branching -- and the seven channels are the same set either way, so
+      # descriptive numbers are directly comparable. This choice is
+      # preregistered here.
+    - name: ETTh2
+      file: ETTh2.csv
+      header: first_row_is_column_names
+      exclude_columns: [date]
+      channel_policy: use_all
+      n_channels_used: 7
+      domain_columns_all: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+    - name: ETTm1
+      file: ETTm1.csv
+      header: first_row_is_column_names
+      exclude_columns: [date]
+      channel_policy: use_all
+      n_channels_used: 7
+      domain_columns_all: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+    - name: ETTm2
+      file: ETTm2.csv
+      header: first_row_is_column_names
+      exclude_columns: [date]
+      channel_policy: use_all
+      n_channels_used: 7
+      domain_columns_all: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+    - name: exchange_rate
+      file: exchange_rate.csv
+      header: first_row_is_column_names_col_0_through_col_7_no_date
+      exclude_columns: []
+      channel_policy: use_all
+      n_channels_used: 8
+      domain_columns_all: [col_0, col_1, col_2, col_3, col_4, col_5, col_6, col_7]
+    - name: electricity
+      file: electricity.csv
+      header: first_row_is_column_names_col_0_through_col_320
+      exclude_columns: []
+      channel_policy: subsample_32_via_default_rng_424242
+      n_channels_used: 32
+      # Column selection uses run_p15_replication.resolve_domain_columns
+      # exactly, so the sampled 32 channels are bit-identical to those seen in
+      # P14 / P15 / P17 / P18-ext-2. The runner does NOT hard-code the sample;
+      # it recomputes it and asserts equality with the golden list below.
+      known_sampled_columns_ordered:
+        - col_4
+        - col_13
+        - col_19
+        - col_20
+        - col_26
+        - col_30
+        - col_33
+        - col_37
+        - col_38
+        - col_41
+        - col_71
+        - col_85
+        - col_90
+        - col_97
+        - col_100
+        - col_138
+        - col_141
+        - col_160
+        - col_181
+        - col_198
+        - col_212
+        - col_225
+        - col_231
+        - col_252
+        - col_260
+        - col_280
+        - col_282
+        - col_284
+        - col_297
+        - col_312
+        - col_317
+        - col_318
+      known_sampled_columns_provenance: >-
+        Regenerated in the ts env from electricity.csv (321 columns
+        col_0..col_320) via run_p15_replication.resolve_domain_columns; matches
+        the P15 audit trail. Runner recomputes rather than reading this list;
+        the list is asserted equal.
+    - name: weather
+      file: weather.csv
+      header: first_row_is_column_names_with_utf8_or_latin1_bytes_in_some_names
+      exclude_columns: [date]
+      channel_policy: use_all_non_date_columns
+      n_channels_used: 21
+      # Weather CSV has 21 non-date columns; some column names contain
+      # non-ASCII bytes (Latin-1 like "SWDR (W/m<b2>)"). pandas reads them
+      # verbatim; the P15 runner (which is imported here) passes them through
+      # resolve_domain_columns via the "use_all" branch, so the ordering is
+      # the P15 numeric-first sort. This is the same 21-column set P15 used.
+    - name: traffic
+      file: traffic.csv
+      header: first_row_is_column_names
+      exclude_columns: [date]
+      channel_policy: subsample_32_via_default_rng_424242
+      n_channels_used: 32
+      # Same 32-column golden list as P17 / P18-ext.
+      known_sampled_columns_ordered:
+        - "12"
+        - "37"
+        - "55"
+        - "57"
+        - "70"
+        - "87"
+        - "93"
+        - "104"
+        - "107"
+        - "115"
+        - "201"
+        - "240"
+        - "257"
+        - "264"
+        - "275"
+        - "375"
+        - "394"
+        - "406"
+        - "449"
+        - "493"
+        - "560"
+        - "598"
+        - "608"
+        - "620"
+        - "622"
+        - "689"
+        - "721"
+        - "760"
+        - "765"
+        - "778"
+        - "812"
+        - "818"
+      known_sampled_columns_provenance: >-
+        Same 32 columns produced by
+        run_p15_replication.resolve_domain_columns from traffic.csv
+        (862 non-date columns 0..860 + OT). Runner asserts equality with this
+        list.
+  split:
+    train: 0.6
+    dev: 0.2
+    test: 0.2
+    chronology_preserved: true
+  train_fraction: 1.0
+  context_length: 128
+  prediction_length_primary: 1
+  value_range_scaled_R_out: 15.0
+
+training:
+  optimizer: AdamW
+  learning_rate: 5.0e-4
+  weight_decay: 0.01
+  batch_size: 32
+  steps: 1200
+  gradient_clip_norm: 1.0
+  batch_index_stream_seed_source: training_seed_as_argument_to_train_decoder_dual_vocab
+  compute_constant_across_cells: true
+  compute_constant_disclosure: >-
+    steps, batch_size and optimizer are held constant across the 3x3 x 8
+    grid. Only the tokeniser (V_in, V_out) and the resulting embedding table
+    changes per cell; the dataset changes per outer group.
+
+evaluation:
+  split_used_for_metrics: test
+  eval_windows_per_channel: 1000
+  eval_window_selection: evenly_spaced_over_test_split_via_linspace_integer_indices
+  forecast_samples: 20
+  eval_sampling_seed_rule: 700000_plus_training_seed_set_immediately_before_evaluation
+  CRPS_normalization: divide_by_train_domain_mean_absolute_deviation
+
+summarization:
+  per_cell_median_rule: median_over_seeds_and_channels_within_dataset
+  relative_ratios_reported:
+    - baseline_diag_4096: relative_delta_versus_cell_Vin4096_Vout4096_within_dataset
+    - argmin_cell: relative_delta_versus_argmin_cell_within_dataset
+  bootstrap:
+    unit: channel
+    replicates: 10000
+    seed: 918281
+    confidence: 0.95
+    resample_rule: sample_channels_with_replacement_within_each_cell_then_recompute_median_or_delta
+  no_pass_fail_line: true
+  purpose_of_bootstrap: descriptive_ci_only_no_judgment
+  design_status: descriptive_no_pass_fail_line
+
+adjacency_to_frozen_verdicts:
+  frozen_verdicts_untouched:
+    - P8
+    - P8_ext
+    - P10
+    - P12
+    - P13
+    - P14
+    - P15
+    - P16
+    - P17
+    - P18
+    - P18_ext
+    - P18_ext_2
+  comparison_to_P12: forbidden_because_p18_arch_uses_split_segment_untied_embeddings
+  comparison_to_P15: >-
+    Descriptive comparison only; P15's split is tied-embedding single-vocab
+    seq2seq; P18-arch uses split-segment untied embeddings on a decoder-only
+    causal LM. Numbers must not be overloaded.
+  comparison_to_P18_family: >-
+    Direct descriptive comparison is expected. Same tokeniser semantics
+    (mean-scale uniform bins, R=15, N_SPECIAL=2, PAD=0, EOS=1, in-segment
+    then out-segment, disjoint id ranges), same training recipe (1200 steps,
+    AdamW, batch 32, lr 5e-4), same eval (1000 test windows/channel,
+    normalised CRPS, forecast_samples=20, eval seed = 700000 + seed),
+    same bootstrap (channel cluster, 10000 replicates, seed 918281, 95%).
+    The only intentional difference is the model architecture (seq2seq
+    Chronos-T5 tiny vs decoder-only GPT2-shaped 4x4x256). If the surface
+    shape changes across this architectural swap that's the finding; if it
+    doesn't, the "output side dominates" conclusion generalises across
+    families.
+
+preflight:
+  cells:
+    - dataset: ETTh1
+      V_in: 256
+      V_out: 4096
+      seed: 6501
+    - dataset: traffic
+      V_in: 256
+      V_out: 4096
+      seed: 6501
+  gates:
+    losses_all_finite: true
+    embedding_rows_match_V_total: true
+    normalized_crps_in_expected_range_low: 0.02
+    normalized_crps_in_expected_range_high: 5.0
+    input_token_ids_in_input_segment_only: true
+    label_token_ids_in_output_segment_only: true
+    logits_softmax_normalized_on_output_segment: true
+    metrics_csv_columns_intact: true
+    done_marker_idempotent: true
+    two_preflight_cells_produce_different_numbers: true
+    training_loss_decreased: true
+    # Concrete rule: mean(last_100_steps) < 0.9 * mean(first_100_steps).
+    # This guards against a silently-broken loss path (loss "computed" but
+    # not flowing to the parameters we care about).
+  training_loss_decrease_rule:
+    kind: mean_ratio
+    early_window_first_n_steps: 100
+    late_window_last_n_steps: 100
+    ratio_last_over_first_must_be_below: 0.9
+  eta_estimate_formula: t_preflight_per_dataset_times_45_jobs_each
+
+execution:
+  authoritative_host: gpu-server
+  python_env: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  output_root: /PATH/TO/WORKSPACE/p18_arch_decoder
+  code_root: /PATH/TO/WORKSPACE/code_p18_arch
+  local_artifact_root: results/p18_arch_decoder
+  tmux_session: p18-arch
+  gpu_pool: [4, 5, 6, 7]
+  gpu_assignment_static:
+    ETTh1: 4
+    ETTh2: 4
+    ETTm1: 5
+    ETTm2: 5
+    electricity: 6
+    exchange_rate: 6
+    weather: 7
+    traffic: 7
+  gpu_pool_disclosure: >-
+    Static per-dataset pinning, two datasets per GPU (GPUs 4-7): GPU4 = ETTh1+ETTh2,
+    GPU5 = ETTm1+ETTm2, GPU6 = electricity+exchange_rate, GPU7 =
+    weather+traffic. Dataset-scoped shards are collision-free by
+    construction.
+  source_git_hash_env: TSRD_SOURCE_GIT_HASH
+  source_git_hash_expected: ebda877a2258a64397cb3ac01824b791d89262a6
+  num_shards_per_dataset: 1
+
+execution_order:
+  within_dataset: V_in_ascending_then_V_out_ascending_then_seed_ascending
+  total_jobs_per_dataset: 45
+  total_jobs_all_datasets: 360

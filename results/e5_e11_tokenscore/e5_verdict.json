@@ -1,0 +1,16 @@
+{
+  "bootstrap_unit": "dataset",
+  "calibrated_c": 0.1,
+  "ci95_median_relative_CRPS_regret": [
+    0.0,
+    0.02420864914590881
+  ],
+  "limitation": "single_synthetic_calibration_constant_may_not_transfer",
+  "mean_relative_CRPS_regret": 0.034812679879138074,
+  "median_relative_CRPS_regret": 0.007659456001197176,
+  "n_series_fraction_cells": 321,
+  "numeric_threshold": 0.05,
+  "passed": true,
+  "signal": "P9",
+  "status": "CONFIRMED_APPENDIX"
+}

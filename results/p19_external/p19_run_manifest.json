@@ -1,0 +1,93 @@
+{
+  "run_id": "p19_external_arch_v1",
+  "signal": "P19_external_arch_input_resolution_tolerance_curve",
+  "status": "descriptive_no_pass_fail_line",
+  "started_at_utc": "2026-07-22T05:54:10.165611+00:00",
+  "source_git_hash": "p19_formal_v2",
+  "protocol_sha256": "83758be3e4695db3f94ac3723d1b86b9f81b83ba0d8370569fb0ab32dc725f6a",
+  "host": "gpu-server",
+  "python": "3.11.15 | packaged by conda-forge | (main, Jun 11 2026, 03:34:02) [GCC 14.3.0]",
+  "device": "cuda",
+  "presence": {
+    "ETTh1": true,
+    "ETTh2": true,
+    "ETTm1": true,
+    "ETTm2": true,
+    "exchange_rate": true,
+    "electricity": true,
+    "weather": true,
+    "traffic": true
+  },
+  "active_datasets": [
+    "ETTh1",
+    "ETTh2",
+    "ETTm1",
+    "ETTm2",
+    "exchange_rate",
+    "electricity",
+    "weather",
+    "traffic"
+  ],
+  "B_in_grid": [
+    "8",
+    "16",
+    "32",
+    "64",
+    "128",
+    "256",
+    "512",
+    "1024",
+    "native"
+  ],
+  "models": [
+    "timesfm_2_0_500m",
+    "moirai_1_1_R_large"
+  ],
+  "moirai_seed": 0,
+  "moirai_num_samples": 100,
+  "quantile_levels_for_pinball": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9
+  ],
+  "segments": [
+    {
+      "python": "3.11.15 | packaged by conda-forge | (main, Jun 11 2026, 03:34:02) [GCC 14.3.0]",
+      "started_at_utc": "2026-07-22T05:54:10.165723+00:00",
+      "device": "cuda",
+      "only_model": "timesfm_2_0_500m"
+    },
+    {
+      "python": "3.11.15 | packaged by conda-forge | (main, Jun 11 2026, 03:34:02) [GCC 14.3.0]",
+      "started_at_utc": "2026-07-22T05:54:10.734438+00:00",
+      "device": "cuda",
+      "only_model": "moirai_1_1_R_large"
+    },
+    {
+      "python": "3.11.15 | packaged by conda-forge | (main, Jun 11 2026, 03:34:02) [GCC 14.3.0]",
+      "started_at_utc": "2026-07-22T06:14:02.643668+00:00",
+      "device": "cuda",
+      "only_model": "moirai_1_1_R_large",
+      "completed_at_utc": "2026-07-22T07:30:09.290817+00:00"
+    },
+    {
+      "python": "3.11.15 | packaged by conda-forge | (main, Jun 11 2026, 03:34:02) [GCC 14.3.0]",
+      "started_at_utc": "2026-07-22T13:40:36.773404+00:00",
+      "device": "cuda",
+      "only_model": "timesfm_2_0_500m"
+    },
+    {
+      "python": "3.11.15 | packaged by conda-forge | (main, Jun 11 2026, 03:34:02) [GCC 14.3.0]",
+      "started_at_utc": "2026-07-22T13:40:39.377918+00:00",
+      "device": "cuda",
+      "only_model": "moirai_1_1_R_large",
+      "completed_at_utc": "2026-07-22T14:15:42.092892+00:00"
+    }
+  ]
+}

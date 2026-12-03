@@ -1,0 +1,20 @@
+{
+  "V": 256,
+  "arm": "reset_finetune",
+  "cannot_reverse_e8_transfer_verdict": true,
+  "completed_at_utc": "2026-07-16T00:24:07.762646+00:00",
+  "config_sha256": "9469a150d52c5233f2038087c32c8b2fcbeaa16f17f0f109176c6464261265ce",
+  "configuration_index": 66,
+  "dataset_config": "m4_monthly/M/short",
+  "domain": "Econ/Fin",
+  "gift_eval_code_revision": "6fdb10df9c17411f0aef5ff862afbec23627c12f",
+  "gift_eval_dataset_revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+  "job_id": "e9__test__m4_monthly__M__short__reset_finetune__V256__seed5301",
+  "judgment_eligible": false,
+  "num_variates": 1,
+  "runner_sha256": "921ecbfa0ee81e06c0b3968c373b425eb1775e3179bdba42171e92fb68560a22",
+  "seed": 5301,
+  "source_git_hash": "57f2cd50e12d923b602f1962ca51b14216dc59e9",
+  "split": "test",
+  "status": "COMPLETE"
+}

@@ -1,0 +1,9 @@
+{
+  "selected_V": 256,
+  "selected_B": 253,
+  "selection_rule": "D_out_plus_C_calibrated_times_R_out_times_cross_fit_Psi",
+  "uses_dev_CRPS": false,
+  "n_definition": "number_of_selected_context_target_sliding_windows_summed_over_domains",
+  "n_sliding_windows": 7224,
+  "created_at_utc": "2026-07-14T16:14:11.018763+00:00"
+}

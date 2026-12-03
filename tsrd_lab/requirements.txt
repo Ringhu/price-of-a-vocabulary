@@ -1,0 +1,10 @@
+# Core (analytic layer + count-estimator sandwich — everything runs with just these)
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+pyyaml>=6.0
+matplotlib>=3.7
+
+# Optional: only needed for the Layer-2 NEURAL sweep (model.kind: gpt)
+# Install separately on a GPU box:
+#   pip install torch

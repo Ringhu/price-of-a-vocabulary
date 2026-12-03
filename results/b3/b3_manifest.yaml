@@ -1,0 +1,159 @@
+schema_version: 1
+run_id: b3_heavytail_e2e_20260717
+status: COMPLETE
+mode: full
+created_at_utc: '2026-07-16T17:47:10.881926+00:00'
+config_sha256: 627fce55d62964a05ce82e45ef7fd2a34c09d13e1692757846960391b6bdcdad
+source_sha256: aa7411ee85687aa54d1c0d275bb7d381e230931b24e2d6681c1720bf1f8f7a38
+rows: 3600
+timing_seconds_cell:
+  p50: 2.5016952975129243
+  p95: 4.313001033253386
+max_rss_mb:
+  p50: 148.5625
+  p95: 154.015625
+crps_equivalence_audit:
+  B: 8
+  n: 17
+  max_abs_difference: 1.1102230246251565e-16
+  passed: true
+w1:
+  pad: 8.0
+  n_grid: 4000
+shared_scale: training_IQR
+shared_range: training_99.9pct_abs_raw
+scaled_density_transform: f_scaled(u)=scale*f_raw(scale*u)
+environment:
+  host: gpu-server
+  platform: Linux-3.10.0-1160.119.1.el7.x86_64-x86_64-with-glibc2.29
+  python: 3.11.12 | packaged by conda-forge | (main, Apr 10 2025, 22:23:25) [GCC 13.3.0]
+  executable: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  numpy: 2.3.5
+  pandas: 2.2.3
+  scipy: 1.15.3
+registered_config:
+  schema_version: 1
+  run_id: b3_heavytail_e2e_20260717
+  status: frozen
+  date: '2026-07-17'
+  prediction: descriptive_m8_heavytail_companding_end_to_end
+  execution:
+    host: gpu-server
+    python: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+    output_root: /PATH/TO/WORKSPACE/b_experiments/b3
+    workers: 8
+    seeds: 30
+    seed_values:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 25
+    - 26
+    - 27
+    - 28
+    - 29
+  process:
+    kind: heavytail_ar1
+    phi: 0.6
+    nu:
+    - 3
+    - 5
+    - 10
+  grids:
+    B:
+    - 32
+    - 64
+    - 128
+    - 256
+    n:
+    - 8000
+    - 32000
+    - 128000
+    n_test: 4096
+    n_eval_histories_w1: 256
+  binners:
+    main:
+    - uniform
+    - quantile
+    - kde_sqrt_f
+    diagnostic:
+      oracle_sqrt_f:
+        nu_only: 3
+    shared_scale:
+      method: iqr
+      fitted_on: training_segment_only
+    shared_range:
+      method: training_abs_quantile_raw
+      quantile: 0.999
+      fitted_on: training_segment_only
+    compander_scaled_density: f_scaled(u)=scale_times_f_raw(scale_times_u)
+  estimator:
+    kind: count
+    order: 1
+    alpha: 1.0
+    backoff: true
+  metrics:
+    primary:
+    - est_W1
+    - raw_CRPS
+    secondary:
+    - D_q
+    - K_half
+    - Psi_hat
+    - overflow_fraction
+    - visited_contexts
+    - elapsed_seconds
+    - max_rss_mb
+    w1:
+      implementation: tsrd.metrics.w1_discrete_vs_analytic
+      pad: 8.0
+      n_grid: 4000
+      robustness_audit:
+        nu: 3
+        n: 128000
+        B: 256
+        seed: 0
+        pad: 12.0
+        n_grid: 8000
+        max_relative_delta: 0.001
+    crps:
+      implementation: ordered_support_O_NB
+      reference: tsrd.metrics.crps_discrete
+      equivalence_absolute_tolerance: 1.0e-08
+  contrasts:
+    paired:
+    - kde_sqrt_f_minus_uniform
+    - kde_sqrt_f_minus_quantile
+    group:
+    - nu
+    - n
+    - B
+    report:
+    - mean
+    - median
+    - percentile_2.5
+    - percentile_97.5
+    - win_rate
+    pooling_across_cells_forbidden: true

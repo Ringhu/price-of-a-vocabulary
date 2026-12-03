@@ -1,0 +1,29 @@
+schema_version: 1
+run_id: e4_ext_scale_v1
+signal: P8_ext
+mode: preflight
+status: COMPLETE
+judgment_eligible: false
+started_at_utc: '2026-07-21T18:10:42.089263+00:00'
+source_git_hash: ebda877a2258a64397cb3ac01824b791d89262a6+p8ext-untracked
+config_path: tsrd_lab/configs/e4_ext_scale.yaml
+config_sha256: 9042b798db3e9551956e5aa5f3aec579a8a40778e45907dc6015e5e108371f5d
+audit_files_sha256:
+  tsrd_lab/experiments/run_e4_ext_scale.py: 960cdea98a009c58fd5e63ebf15a1bc10232f446e6698b8d641b9884c458769d
+  tsrd_lab/configs/e4_ext_scale.yaml: 9042b798db3e9551956e5aa5f3aec579a8a40778e45907dc6015e5e108371f5d
+resolved:
+  mode: preflight
+  seed: 9901
+  B_out: 512
+  n_pairs: 131072
+environment:
+  host: gpu-server
+  python: 3.11.12 | packaged by conda-forge | (main, Apr 10 2025, 22:23:25) [GCC 13.3.0]
+  platform: Linux-3.10.0-1160.119.1.el7.x86_64-x86_64-with-glibc2.29
+  conda_env: ts
+completed_at_utc: '2026-07-21T18:10:45.739509+00:00'
+preflight_summary:
+  all_gates_passed: true
+  eta_within_budget: true
+  t512_seconds: 1.9384416399989277
+  eta_seconds: 707.0727443997748

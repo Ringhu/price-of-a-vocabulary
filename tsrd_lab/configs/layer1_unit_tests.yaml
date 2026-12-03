@@ -1,0 +1,11 @@
+# Layer 1: analytic unit tests (no model training). Run experiments/run_layer1.py.
+# Verifies the lemma constants themselves on fully tractable processes:
+#   - G(L) = 0 for L>=order, >0 below            (Levinson-Durbin)
+#   - companding density ∝ sqrt(f)               (Theorem S11)
+#   - truncation tail = 1/B                       (Corollary S10)
+#   - 3-term error decomposition is additive      (Theorem 2)
+processes:
+  - {kind: ar1, phi: 0.7}
+  - {kind: gaussian_ar, phi: [0.4, 0.3, 0.2]}
+  - {kind: seasonal_ar, period: 6, season_coef: 0.6, ar1: 0.2}
+  - {kind: heavytail_ar1, phi: 0.5, df: 3.0}

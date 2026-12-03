@@ -1,0 +1,360 @@
+schema_version: 1
+run_id: p18_ext2_factorial_v1
+experiment: p18_ext2_dual_vocab_factorial_five_new_datasets
+signal: P18_ext_2
+status: preregistered_frozen_before_any_result
+description: >-
+  fixed before any p18-ext-2 result exists. the P18-ext runner
+  (run_p18_ext_factorial.py), the P18 runner (run_p18_factorial.py), and
+  the base e8 machinery are imported unchanged; this experiment is a
+  per-dataset extension only.
+
+purpose: >-
+  P18 (ETTh1) and P18-ext (ETTm1, traffic) showed the output vocabulary
+  drives the effect and the input vocabulary is essentially null. P18-ext-2
+  closes the dataset coverage gap: the same 3x3 (V_in x V_out) grid on the
+  five remaining P15 datasets (ETTh2, ETTm2, electricity, weather,
+  exchange_rate). This says whether the input-vs-output asymmetry seen on
+  ETTh1 / ETTm1 / traffic is the general pattern across all eight P15
+  datasets. No pass/fail line -- descriptive only; read the five 3x3
+  surfaces alongside the three already produced by P18 and P18-ext.
+
+base:
+  config_file: e8_preregistered.yaml
+  config_sha256: 97e542fee1d0cb86fb182813ebb4a83db16acf61290f49f9f67f9b04e30f5ffd
+  runner_file: run_e8_chronos.py
+  runner_sha256: 1a18b64181aa218dc0cc245a8cf5902083e55e2dbcb1c5eb5b235938732773b3
+  p18_runner_file: run_p18_factorial.py
+  p18_runner_sha256: 78650eaa892801e9e8d4423a357a5e5d0783bafe71a8c09d0cdc71501d240155
+  p18_protocol_file: p18_factorial.yaml
+  p18_protocol_sha256: 5130b651948797bf21690563d0244e88f311d41dae449a92b67e9f62333fbcb0
+  p15_runner_file: run_p15_replication.py
+  p15_runner_sha256: 3c374d16df48dd49839d1f2d4fa1659d801a08e1e82dcbb8d7f25b5352f80bc7
+  p18_ext_runner_file: run_p18_ext_factorial.py
+  p18_ext_runner_sha256: TBD_computed_at_load_time
+  p18_ext_protocol_file: p18_ext_factorial.yaml
+  p18_ext_protocol_sha256: TBD_computed_at_load_time
+  reused_functions:
+    - split_indices
+    - selected_train_endpoints
+    - evaluation_endpoints
+    - sample_crps
+    - sha256
+    - git_hash
+    - utc_now
+  base_files_must_not_be_modified: true
+  family_used: scratch
+  notes: >-
+    P18-ext-2 reuses the split-segment tokenizer, dual-vocab training loop,
+    dual-vocab evaluation, output-segment logits mask, cluster bootstrap and
+    per-dataset scaffolding from run_p18_ext_factorial (imported as a module
+    -- never modified). The only additions are the five new dataset entries
+    (their channel resolution rules and preregistered channel lists) and a
+    task manifest that carries the dataset field alongside V_in / V_out /
+    seed. electricity delegates its channel-subsampling to
+    run_p15_replication.resolve_domain_columns so the sampled 32 channels
+    are bit-identical to those seen in P14 / P15 / P17 / P18-ext (traffic).
+
+design:
+  motivation: >-
+    Extend the 3x3 factorial to the five P15 datasets not yet covered so
+    that the split-segment output-drives-input-null claim can be adjudicated
+    across all eight P15 datasets, not just three.
+  V_in_grid: [256, 1024, 4096]
+  V_out_grid: [256, 1024, 4096]
+  V_to_B_formula: V_minus_n_special_tokens_minus_one
+  n_special_tokens: 2
+  # B_in = V_in - 3; B_out = V_out - 3 (identical to P18 and P18-ext)
+  V_total_formula: n_special_tokens_plus_B_in_plus_B_out
+  # V_total = 2 + B_in + B_out; pad_id=0, eos_id=1, then input segment then
+  # output segment; identical layout to P18 and P18-ext.
+  seeds: [6501, 6502, 6503, 6504, 6505]
+  training_recipe_matches: P18_ext
+  steps_must_equal: 1200
+  batch_size_must_equal: 32
+  learning_rate: 5.0e-4
+  weight_decay: 0.01
+  gradient_clip_norm: 1.0
+  optimizer: AdamW
+
+data:
+  authoritative_root: /PATH/TO/DATA
+  channel_subsample_rng_seed: 424242
+  channel_subsample_rule: numpy_default_rng_choice_replace_false_then_sorted
+  dataset_order: [exchange_rate, ETTh2, ETTm2, electricity, weather]
+  # Static per-dataset GPU pinning applied at execution time (execution block
+  # below). Order here mirrors P15's small-first queue for auditability but
+  # does NOT drive shard assignment.
+  datasets:
+    - name: exchange_rate
+      file: exchange_rate.csv
+      header: first_row_is_column_names_col_0_through_col_7_no_date
+      exclude_columns: []
+      channel_policy: use_all
+      n_channels_used: 8
+      domain_columns_all: [col_0, col_1, col_2, col_3, col_4, col_5, col_6, col_7]
+      # P15 authoritative column list; content-identical to
+      # run_p15_replication.resolve_domain_columns("exchange_rate", ...).
+    - name: ETTh2
+      file: ETTh2.csv
+      header: first_row_is_column_names
+      exclude_columns: [date]
+      channel_policy: use_all
+      n_channels_used: 7
+      domain_columns_all: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+    - name: ETTm2
+      file: ETTm2.csv
+      header: first_row_is_column_names
+      exclude_columns: [date]
+      channel_policy: use_all
+      n_channels_used: 7
+      domain_columns_all: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+    - name: electricity
+      file: electricity.csv
+      header: first_row_is_column_names_col_0_through_col_320
+      exclude_columns: []
+      channel_policy: subsample_32_via_default_rng_424242
+      n_channels_used: 32
+      # Column selection uses run_p15_replication.resolve_domain_columns
+      # exactly, so the sampled 32 channels are bit-identical to those seen
+      # in P14 / P15 / P17. That function reads the CSV header (321 col_*
+      # columns), applies the numeric-first order, samples 32 indices from
+      # numpy.default_rng(424242).choice(321, size=32, replace=False), then
+      # final-sorts. Column list is NOT hard-coded so any future header
+      # change fails loudly instead of silently drifting.
+      known_sampled_columns_ordered:
+        - col_4
+        - col_13
+        - col_19
+        - col_20
+        - col_26
+        - col_30
+        - col_33
+        - col_37
+        - col_38
+        - col_41
+        - col_71
+        - col_85
+        - col_90
+        - col_97
+        - col_100
+        - col_138
+        - col_141
+        - col_160
+        - col_181
+        - col_198
+        - col_212
+        - col_225
+        - col_231
+        - col_252
+        - col_260
+        - col_280
+        - col_282
+        - col_284
+        - col_297
+        - col_312
+        - col_317
+        - col_318
+      known_sampled_columns_provenance: >-
+        Reproduced from electricity.csv with 321 col_*
+        columns via run_p15_replication.resolve_domain_columns; listed here
+        for auditability only. The runner does not read this list -- it
+        recomputes the sample via resolve_domain_columns and asserts
+        equality.
+    - name: weather
+      file: weather.csv
+      header: first_row_is_column_names
+      exclude_columns: [date]
+      channel_policy: use_all
+      n_channels_used: 21
+      # Weather has 21 non-date columns whose names include Latin-1 bytes
+      # (0xB5 / 0xB2 for the micro and squared symbols). Both PyYAML and
+      # pandas' default CSV reader decode with utf-8 + replacement (0xFFFD)
+      # on the run machine; the strings below embed the same replacement character
+      # (�) so the runner's "columns must appear in CSV header" check
+      # passes byte-for-byte. If ever the encoding pipeline changes and
+      # decodes to real degree/mu symbols, this list must be updated in
+      # sync with the CSV read.
+      domain_columns_all:
+        - "H2OC (mmol/mol)"
+        - "OT"
+        - "PAR (�mol/m�/s)"
+        - "SWDR (W/m�)"
+        - "T (degC)"
+        - "Tdew (degC)"
+        - "Tlog (degC)"
+        - "Tpot (K)"
+        - "VPact (mbar)"
+        - "VPdef (mbar)"
+        - "VPmax (mbar)"
+        - "max. PAR (�mol/m�/s)"
+        - "max. wv (m/s)"
+        - "p (mbar)"
+        - "rain (mm)"
+        - "raining (s)"
+        - "rh (%)"
+        - "rho (g/m**3)"
+        - "sh (g/kg)"
+        - "wd (deg)"
+        - "wv (m/s)"
+      domain_columns_provenance: >-
+        Reproduced from weather.csv via
+        run_p15_replication.resolve_domain_columns("weather"), which uses
+        the "use_all_non_date_columns" policy. The list below is stored in
+        preregistered order (P15's read order after date-column removal).
+        This runner treats it as a use_all list -- the CSV header is
+        cross-checked at load, and the P15-delegation test additionally
+        verifies set-equality with resolve_domain_columns to catch drift.
+  split:
+    train: 0.6
+    dev: 0.2
+    test: 0.2
+    chronology_preserved: true
+  train_fraction: 1.0
+  # matches P18 / P18-ext: full training pool per (dataset, channel), no
+  # subsampling.
+  context_length: 128
+  prediction_length_primary: 1
+  value_range_scaled_R_out: 15.0
+  # matches e8_preregistered.yaml theory_selection.R_out_scaled, P18,
+  # and P18-ext.
+
+training:
+  optimizer: AdamW
+  learning_rate: 5.0e-4
+  weight_decay: 0.01
+  batch_size: 32
+  steps: 1200
+  gradient_clip_norm: 1.0
+  batch_index_stream_seed_source: training_seed_as_argument_to_train_dual_vocab
+  compute_constant_across_cells: true
+  compute_constant_disclosure: >-
+    steps, batch_size and optimizer are held constant across the 3x3 x 5
+    (dataset) grid. Only the tokenizer (V_in, V_out) and the resulting
+    embedding table changes per cell; the dataset changes per outer group.
+
+evaluation:
+  split_used_for_metrics: test
+  eval_windows_per_channel: 1000
+  eval_window_selection: evenly_spaced_over_test_split_via_linspace_integer_indices
+  # Identical to P18 / P18-ext evaluation_endpoints with limit=1000.
+  forecast_samples: 20
+  eval_sampling_seed_rule: 700000_plus_training_seed_set_immediately_before_evaluation
+  # matches P18 / P18-ext.
+  CRPS_normalization: divide_by_train_domain_mean_absolute_deviation
+  # matches P18 / e8.evaluate_pipeline: normalizer = mean(|values - mean(values)|)
+  # over the FULL train span (train_end from split_indices).
+
+summarization:
+  per_cell_median_rule: median_over_seeds_and_channels_within_dataset
+  # per (dataset, cell) -> 5 seeds x n_channels values (7 for ETTh2, 7 for
+  # ETTm2, 8 for exchange_rate, 32 for electricity, 21 for weather); median
+  # over all values is the point estimate. secondary: mean, and per-channel
+  # seed-mean pivot for a second-tier surface.
+  relative_ratios_reported:
+    - baseline_diag_4096: relative_delta_versus_cell_Vin4096_Vout4096_within_dataset
+    - argmin_cell: relative_delta_versus_argmin_cell_within_dataset
+  bootstrap:
+    unit: channel
+    replicates: 10000
+    seed: 918281
+    confidence: 0.95
+    resample_rule: sample_channels_with_replacement_within_each_cell_then_recompute_median_or_delta
+    # matches P18 / P18-ext cluster-bootstrap semantics; cluster = channel
+    # within dataset.
+  no_pass_fail_line: true
+  purpose_of_bootstrap: descriptive_ci_only_no_judgment
+  design_status: descriptive_no_pass_fail_line
+
+adjacency_to_frozen_verdicts:
+  frozen_verdicts_untouched:
+    - P8
+    - P8_ext
+    - P10
+    - P12
+    - P13
+    - P14
+    - P15
+    - P16
+    - P17
+    - P18
+    - P18_ext
+  comparison_to_P12: forbidden_because_p18_ext2_diagonal_uses_split_segment_untied_embeddings
+  comparison_to_P15: >-
+    Descriptive comparison is fine -- both use scratch tiny with identical
+    training recipe -- but P15's split is tied-embedding single-vocab;
+    P18-ext-2 uses split-segment untied. The diagonal cell of P18-ext-2
+    (V_in=V_out=1024) is NOT the same architecture as P15 V=1024; do not
+    overload the numbers.
+  comparison_to_P18: >-
+    Direct comparison across the eight-dataset union is expected: the ETTh1
+    P18 3x3 surface + the two P18-ext surfaces (ETTm1, traffic) + the five
+    P18-ext-2 surfaces sit under the same architecture (split-segment
+    scratch tiny), same recipe (1200 steps, AdamW, batch 32, lr 5e-4), same
+    tokenization (mean-scale uniform bins with R=15), same eval (1000 test
+    windows / channel, normalized CRPS, forecast_samples=20, eval seed =
+    700000+seed), same bootstrap (channel cluster, 10000 replicates, seed
+    918281, 95%).
+
+preflight:
+  cells:
+    - dataset: exchange_rate
+      V_in: 256
+      V_out: 4096
+      seed: 6501
+    - dataset: ETTh2
+      V_in: 256
+      V_out: 4096
+      seed: 6501
+    - dataset: ETTm2
+      V_in: 256
+      V_out: 4096
+      seed: 6501
+    - dataset: electricity
+      V_in: 256
+      V_out: 4096
+      seed: 6501
+    - dataset: weather
+      V_in: 256
+      V_out: 4096
+      seed: 6501
+  gates:
+    losses_all_finite: true
+    embedding_rows_match_V_total: true
+    normalized_crps_in_expected_range_low: 0.02
+    normalized_crps_in_expected_range_high: 5.0
+    input_token_ids_in_input_segment_only: true
+    label_token_ids_in_output_segment_only: true
+    logits_softmax_normalized_on_output_segment: true
+    metrics_csv_columns_intact: true
+    done_marker_idempotent: true
+    five_datasets_produce_different_numbers: true
+  eta_estimate_formula: t_preflight_per_dataset_times_45_jobs_each
+
+execution:
+  authoritative_host: gpu-server
+  python_env: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  output_root: /PATH/TO/WORKSPACE/p18_ext2_factorial
+  code_root: /PATH/TO/WORKSPACE/code_p18_ext2
+  local_artifact_root: results/p18_ext2_factorial
+  tmux_session: p18-ext2
+  gpu_pool: [2, 3]
+  gpu_assignment_static:
+    exchange_rate: 2
+    ETTh2: 2
+    ETTm2: 2
+    electricity: 3
+    weather: 3
+  gpu_pool_disclosure: >-
+    Static per-dataset pinning: exchange_rate + ETTh2 + ETTm2 on GPU 2
+    (window 0); electricity + weather on GPU 3 (window 1). Dataset-scoped
+    shards are collision-free by construction.
+  source_git_hash_env: TSRD_SOURCE_GIT_HASH
+  source_git_hash_expected: ebda877a2258a64397cb3ac01824b791d89262a6
+  num_shards_per_dataset: 1
+
+execution_order:
+  within_dataset: V_in_ascending_then_V_out_ascending_then_seed_ascending
+  total_jobs_per_dataset: 45
+  total_jobs_all_datasets: 225
+  # 3 x 3 x 5 = 45 per dataset; 5 datasets = 225 total.

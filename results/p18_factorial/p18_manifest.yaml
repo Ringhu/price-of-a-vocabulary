@@ -1,0 +1,15 @@
+schema_version: 1
+run_id: p18_factorial_v1
+signal: P18
+status: PREREGISTERED
+preregistered_at_utc: '2026-07-22T02:52:36.666280+00:00'
+source_git_hash: ebda877a2258a64397cb3ac01824b791d89262a6
+protocol_sha256: 7b15d37777bd5a6e9d6dc653dbd6429c8f0ac90fce5ace01f12f9cbf16f1776c
+base_config_sha256: a7d2e17aeb4237b4621bf43e3a9a870a3298caa7a76da60f9846e6d2dd51a5eb
+base_runner_sha256: 53b678d3bd20a1253159426b904d8ad51356a582a0c612d4264eb4cfc58af773
+expected_tasks_total: 45
+gpu_pool:
+- 2
+num_shards: 1
+host: gpu-server
+python: 3.11.12 | packaged by conda-forge | (main, Apr 10 2025, 22:23:25) [GCC 13.3.0]

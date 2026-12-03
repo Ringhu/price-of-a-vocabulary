@@ -1,0 +1,120 @@
+schema_version: 1
+run_id: b6_fold_sensitivity_20260717
+status: frozen
+date: '2026-07-17'
+classification: descriptive_only
+
+execution:
+  host: gpu-server
+  python: /PATH/TO/WORKSPACE/anaconda3/envs/ts/bin/python
+  output_root: /PATH/TO/WORKSPACE/b_experiments/b6
+  workers: 8
+
+real_domain:
+  n_series: 107
+  datasets: {ETTh1: 7, Electricity: 50, Traffic: 50}
+  series_selection_seed: 42
+  outer_train_fraction: 0.80
+  outer_test_targets: 512
+  context_order: 1
+  B: [8, 16, 32, 64, 128, 256, 512, 1024]
+  q: [1, 2, 4, 8, 16]
+  tokenizer: tied_uniform_training_context_mean_absolute_scale_tail_probability_1_over_B
+  estimator:
+    kind: experiment_local_sparse_total_pseudocount_one
+    formula: (N_zj + 1/B) / (N_z + 1)
+    existing_CountEstimator_forbidden: true
+  metric: raw_CRPS
+  selector: {formula: D_hat_out_plus_c_times_R_times_Psi_hat, c: 0.1, tie_break: smallest_B}
+  datasets_spec:
+    - {name: ETTh1, path: /PATH/TO/LTSF_DATA/ETTh1.csv, columns: all_7_non_date_columns, sha256: f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066}
+    - {name: Electricity, path: /PATH/TO/LTSF_DATA/electricity.csv, columns: sample_50_without_replacement_seed_42, sha256: 7e45845d54c5219bad0ae6bc1b5316cf8ff9cead5d33fa998a5a51c2e4a497ad}
+    - {name: Traffic, path: /PATH/TO/LTSF_DATA/traffic.csv, columns: sample_50_without_replacement_seed_42, sha256: cb06463d56fa17d87f47027cd9389ceae82a69eddee51cdb61480e120dab0b16}
+
+pair_construction:
+  horizon: one_step
+  order: construct_all_one_step_pairs_then_select_indices_by_offset_mod_q
+  all_offsets_averaged: true
+  predicting_t_plus_q_forbidden: true
+  pair_indices_shared_elementwise_across_random_and_blocked: true
+
+cross_fit:
+  folds: 5
+  random:
+    fold_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+    seed_sequence_entropy: [20260717, fold_seed, q, offset]
+    assignment: permutation_then_numpy_array_split_5
+  blocked:
+    assignment: chronological_indices_numpy_array_split_5
+    deterministic_single_value: true
+  tokenizer_fit_values: complement_context_values_only
+  same_complement_fitted_mapping_encodes_train_and_held_contexts: true
+  fold_formula: sum_z_(held_count_z/m_hold)/sqrt(train_count_z+1)
+  aggregation: held_pair_count_weighted_across_folds
+  empty_fold: explicit_error_row
+
+risk:
+  tokenizer_fit_values: all_offset_training_context_values
+  same_mapping_encodes_context_and_target: true
+  D_hat_out: mean_absolute_training_target_quantization_error_under_same_mapping
+  test_set: one_frozen_set_of_512_one_step_targets_per_series_shared_across_q_scheme_and_B
+  q_risk: mean_over_all_offsets
+  oracle: minimum_q_offset_mean_CRPS_ties_choose_smaller_B
+  regret: (CRPS_selected-CRPS_q_oracle)/CRPS_q_oracle
+  oracle_increment_reference_q: 1
+  crps: {algorithm: ordered_support_O_NB, equivalence_tolerance: 1.0e-8}
+  probability_sum_max_abs_error: 1.0e-8
+
+inference:
+  bootstrap_replicates: 10000
+  bootstrap_seed: 20260717
+  confidence: 0.95
+  unit: series
+  per_dataset: true
+  dataset_cluster_ci: exploratory
+  bug_audit_ratio_low: 0.5
+  bug_audit_ratio_high: 2.0
+  gate:
+    q: 1
+    G1: median_psi_ratio_at_least_1.25_and_ci_low_above_1
+    G2: median_log2_B_shift_at_least_1_and_ci_low_above_0
+    G3: median_regret_gap_above_0_and_ci_low_above_0
+    followup_trigger: G1_G2_G3_all_true_in_at_least_2_of_3_datasets
+
+synthetic_audit:
+  processes:
+    - {name: ar1_phi_0.6, kind: ar1, phi: 0.6, context_order: 2}
+    - {name: ar1_phi_0.98, kind: ar1, phi: 0.98, context_order: 2}
+  n: [8000, 32000]
+  B: [8, 16, 32, 64, 128, 256]
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+  variants:
+    - {name: random_q1, kind: random, q: 1}
+    - {name: blocked_q1, kind: blocked, q: 1}
+    - {name: random_q2, kind: random, q: 2}
+    - {name: random_q4, kind: random, q: 4}
+    - {name: random_q8, kind: random, q: 8}
+    - {name: population_q1, kind: population, q: 1}
+    - {name: population_q2, kind: population, q: 2}
+    - {name: population_q4, kind: population, q: 4}
+    - {name: population_q8, kind: population, q: 8}
+  thinning_offset: 0
+  population_pairs: 1048576
+  population_generation: exact_stationary_gaussian_joint
+  population_psi: exact_binomial_plugin_matched_pair_count
+  percentile_ci: 0.95
+
+smoke:
+  dataset: Traffic
+  series: longest
+  B: 1024
+  q: 1
+  offset: 0
+  random_fold_seeds: [0, 1]
+
+expected_rows:
+  b6_real_psi.csv: 822616
+  b6_real_risk_offset.csv: 26536
+  b6_real_selector.csv: 16585
+  b6_synth.csv: 6480
+  b6_exact_full_task_count_for_eta: 872217
